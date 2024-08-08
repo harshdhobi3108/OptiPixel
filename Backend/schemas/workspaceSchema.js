@@ -1,7 +1,7 @@
-const mongoose = require("mongoose");
-const Schema = mongoose.Schema;
+import { Schema as _Schema, model } from "mongoose";
+const Schema = _Schema;
 
-const WorkspaceSchema = new mongoose.Schema(
+const WorkspaceSchema = new _Schema(
   {
     name: {
       type: String,
@@ -19,4 +19,4 @@ const WorkspaceSchema = new mongoose.Schema(
   { unique: true, index: { fields: ["uid", "name"] } }
 );
 
-module.exports = mongoose.model("workspaces", WorkspaceSchema);
+export default model("workspaces", WorkspaceSchema);

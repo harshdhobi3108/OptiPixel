@@ -1,6 +1,6 @@
-const mongoose = require("mongoose");
+import {Schema, model} from "mongoose";
 
-const UserSchema = new mongoose.Schema({
+const UserSchema = new Schema({
   username: {
     type: String,
     required: true,
@@ -10,13 +10,15 @@ const UserSchema = new mongoose.Schema({
     type: String,
   },
   email: {
-    type: String,
+    type: email,
     required: true,
     unique: true,
   },
   password: {
     type: String,
     required: true,
+    minLength: 8,
+    maxlength: 20
   },
   verified: {
     type: Boolean,
@@ -27,14 +29,9 @@ const UserSchema = new mongoose.Schema({
   recent: {
     type: Array,
   },
-  createdAt: {
-    type: Date,
-    required: true
-  },
-  lastModified: {
-    type: Date,
-    required: true
-  }
+},
+{
+  timestamps: true
 });
 
-module.exports = mongoose.model("users", UserSchema);
+export default model("users", UserSchema);

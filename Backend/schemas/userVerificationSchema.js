@@ -1,6 +1,6 @@
-const mongoose = require("mongoose");
+import { Schema, model } from "mongoose";
 
-const UserVerificationSchema = new mongoose.Schema(
+const UserVerificationSchema = new Schema(
     {
         "uid" : String,
         "uString" : String,
@@ -9,4 +9,4 @@ const UserVerificationSchema = new mongoose.Schema(
     }
 )
 
-module.exports = mongoose.model("user-verifications", UserVerificationSchema)
+export default model("user-verifications", UserVerificationSchema)
