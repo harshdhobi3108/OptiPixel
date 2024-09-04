@@ -70,40 +70,40 @@ router.post("/login", async (req, res) => {
   }
 });
 
-const sendVerificationEmail = async ({ _id, email }, res) => {
-  const currentURL = "http:localhost:4000/";
-  const uniqueString = uuidv4() + _id;
-  const mailOptions = {
-    from: process.env.AUTH_EMAIL,
-    to: email,
-    subject: "Verify Your Email",
-    html: `<p>Verify your email address to complete the signup and login into your account .< /p><p>This link <b>expires in 6 hours</b> .
-      < /p><p>Press <a href=${
-        currentURL + "verify/" + _id + "/" + uniqueString
-      }>here</a> to proceed .< /p>`,
-  };
+// const sendVerificationEmail = async ({ _id, email }, res) => {
+//   const currentURL = "http:localhost:4000/";
+//   const uniqueString = uuidv4() + _id;
+//   const mailOptions = {
+//     from: process.env.AUTH_EMAIL,
+//     to: email,
+//     subject: "Verify Your Email",
+//     html: `<p>Verify your email address to complete the signup and login into your account .< /p><p>This link <b>expires in 6 hours</b> .
+//       < /p><p>Press <a href=${
+//         currentURL + "verify/" + _id + "/" + uniqueString
+//       }>here</a> to proceed .< /p>`,
+//   };
 
-  try {
-    const hashedUniqueString = await bcrypt.hash(uniqueString, 10);
-    console.log(hashedUniqueString);
-    const newUserVerification = new userVerification({
-      uid: _id,
-      uString: hashedUniqueString,
-      createdAt: Date.now(),
-      expiresAt: Date.now() + 21600000,
-    });
-    await newUserVerification.save();
-    await transport.sendMail(mailOptions);
-    return "mail sent!!";
-  } catch (error) {
-    return res
-      .json({
-        message: "Error at sending the email.",
-        success: false,
-      })
-      .status(StatusCodes.INTERNAL_SERVER_ERROR);
-  }
-};
+//   try {
+//     const hashedUniqueString = await bcrypt.hash(uniqueString, 10);
+//     console.log(hashedUniqueString);
+//     const newUserVerification = new userVerification({
+//       uid: _id,
+//       uString: hashedUniqueString,
+//       createdAt: Date.now(),
+//       expiresAt: Date.now() + 21600000,
+//     });
+//     await newUserVerification.save();
+//     await transport.sendMail(mailOptions);
+//     return "mail sent!!";
+//   } catch (error) {
+//     return res
+//       .json({
+//         message: "Error at sending the email.",
+//         success: false,
+//       })
+//       .status(StatusCodes.INTERNAL_SERVER_ERROR);
+//   }
+// };
 
 router.post("/signup", async (req, res) => {
   try {
@@ -115,17 +115,17 @@ router.post("/signup", async (req, res) => {
       name: body.firstName + " " + body.lastName,
       email: body.email,
       password: hashedPassword,
-      verified: false,
+      verified: true,
       img_count: 0,
       recent: [],
       createdAt: Date.now(),
       lastModified: Date.now(),
     });
     await u.save();
-    let response = await sendVerificationEmail(u, res);
+    // let response = await sendVerificationEmail(u, res);
     return res
       .json({
-        message: `User Created , ${response}`,
+        message: `User Created`,
         success: true,
       })
       .status(StatusCodes.CREATED);

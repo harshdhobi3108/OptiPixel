@@ -7,7 +7,7 @@ const bcrypt = require('bcrypt')
 
 router.get("/:id/:uString", async (req, res) => {
     const { id, uString } = req.params
-    // console.log("verify called");
+    console.log("verify called");
     let message
     try {
         let result = await userVerification.find({ uid: id })
@@ -44,7 +44,7 @@ router.get("/:id/:uString", async (req, res) => {
 
 router.get('/verified', (req, res) => {
     let x = path.join(__dirname, "../verified.html")
-    // console.log(x);
+    console.log(x);
     return res.sendFile(x)
 })
 module.exports = router

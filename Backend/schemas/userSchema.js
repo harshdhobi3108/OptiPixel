@@ -23,6 +23,7 @@ const UserSchema = new Schema({
   },
   verified: {
     type: Boolean,
+    // default: true,
   },
   img_count: {
     type: Number,
