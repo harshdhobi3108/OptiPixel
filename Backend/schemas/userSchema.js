@@ -19,7 +19,7 @@ const UserSchema = new Schema({
     type: String,
     required: true,
     minLength: 8,
-    maxlength: 20
+    // maxlength: 20
   },
   verified: {
     type: Boolean,
