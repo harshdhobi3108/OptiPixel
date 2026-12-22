@@ -1,54 +1,148 @@
+
+/* =========================================
+   OPTIPIXEL — WORKSPACE DROPDOWN
+   Warm Minimal
+========================================= */
+
 .workspace-list {
+  position: relative;
+  z-index: 30;
+  width: 190px;
+  margin: 0;
+  padding: 6px;
   list-style: none;
-  border-radius: 20px;
+
+  background: #FFFFFF;
+  border: 1px solid #E9E7DF;
+  border-radius: 11px;
+  box-shadow: 0 12px 30px rgba(37, 40, 36, 0.12);
+
+  animation: workspace-dropdown-enter 160ms ease-out;
+}
+
+.workspace-list li {
+  margin: 0;
+  padding: 0;
 }
 
 .workspace-btn {
-  border: none;
-  background-color: transparent;
-}
-.workspace-list {
-  position: absolute;
-  /* top: 100%; */
-  /* left: 0; */
-  background-color: #fff;
-  border: 1px solid #ddd;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-  padding: 10px;
-  z-index: 2;
-}
-.edit-workspace {
-  z-index: 2;
-}
-
-.workspace-btn {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  padding: 5px 10px;
+  min-height: 39px;
+  padding: 0 11px;
+
+  color: #454941;
+  background: transparent;
   border: none;
-  background-color: #fff;
-  color: #333;
+  border-radius: 7px;
+
+  font-family: "Inter", "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 550;
+  text-align: left;
+
   cursor: pointer;
-  border-radius: 15px;
+  transition:
+    color 160ms ease,
+    background 160ms ease;
 }
 
-.workspace-btn:hover {
-  background-color: rgb(222, 215, 215);
+.workspace-btn:hover:not(:disabled) {
+  color: #252824;
+  background: #F7F6F2;
 }
+
+.workspace-action-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.workspace-delete-btn {
+  color: #B85D43;
+}
+
+.workspace-delete-btn:hover:not(:disabled) {
+  color: #A9432C;
+  background: #FFF1EB;
+}
+
+.workspace-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   EDIT POPUP
+========================================= */
+
 .popup-modal {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.3);
+  inset: 0;
+  z-index: 1100;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  background: rgba(37, 40, 36, 0.35);
   backdrop-filter: blur(5px);
-  height: 100%;
-  width: 100%;
-  z-index: 999;
+  -webkit-backdrop-filter: blur(5px);
 }
 
-.showModel .heading1,
-.showModel .grid1 {
-  display: none;
+.popup-form-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
+  animation: workspace-modal-enter 180ms ease-out;
+}
+
+.popup-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: default;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes workspace-dropdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes workspace-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-list,
+  .popup-form-container {
+    animation: none;
+  }
 }

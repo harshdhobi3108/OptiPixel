@@ -1,81 +1,162 @@
-import React, { useState } from "react";
-import "./Workspace.css";
-import Button from "react-bootstrap/Button";
-import Modal from "react-bootstrap/Modal";
-import CloseButton from "react-bootstrap/esm/CloseButton";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 
-const EditWorkspace = ({ onClose, workspaceDetails, updateWorkspaceName }) => {
-  const [inputValue, setInputValue] = useState(workspaceDetails.name);
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import "./Workspace.css";
 
-  const handleChange = (event) => {
-    setInputValue(event.target.value);
-  };
+const EditWorkspace = ({
+  onClose,
+  workspaceDetails,
+  updateWorkspaceName,
+}) => {
+  const originalName = workspaceDetails?.name || "";
 
-  const isSaveButtonDisabled = inputValue.trim() === workspaceDetails.name;
+  const [inputValue, setInputValue] = useState(originalName);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const handleWorkspace = async () => {
+  useEffect(() => {
+    setInputValue(originalName);
+  }, [originalName]);
+
+  const trimmedName = inputValue.trim();
+
+  const isSaveButtonDisabled =
+    !trimmedName || trimmedName === originalName || isSaving;
+
+  const handleWorkspace = async (event) => {
+    event.preventDefault();
+
+    if (isSaveButtonDisabled) return;
+
+    setIsSaving(true);
+    setErrorMessage("");
+
     try {
       const response = await axios.patch(
         "http://localhost:4000/pic/editWS",
         {
-          name: workspaceDetails.name,
-          newName: inputValue,
+          name: originalName,
+          newName: trimmedName,
         },
-        {
-          withCredentials: true,
-        }
+        { withCredentials: true }
       );
-      if (response.data.success === false) {
-        alert("Workspace name already exists");
-      } else {
-        updateWorkspaceName(workspaceDetails.name, inputValue);
-        workspaceDetails.name = inputValue;
+
+      if (response.data?.success === false) {
+        setErrorMessage(
+          response.data.message || "Workspace name already exists."
+        );
+        return;
       }
+
+      updateWorkspaceName(originalName, trimmedName);
+      onClose();
     } catch (error) {
-      console.error(error);
+      console.error("Workspace update failed:", error);
+      setErrorMessage(
+        error.response?.data?.message ||
+          "Unable to update workspace. Please try again."
+      );
+    } finally {
+      setIsSaving(false);
     }
-    onClose();
   };
 
   return (
-    <div
-      className="modal show"
-      style={{ display: "block", position: "initial", zIndex: 4 }}
+    <section
+      className="edit-workspace-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-workspace-title"
     >
-      <Modal.Dialog>
-        <Modal.Header>
-          <Modal.Title>
-            <h4>Edit Workspace Name</h4>
-          </Modal.Title>
-          <button onClick={onClose} className="Button-form">
-            <CloseButton />
-          </button>
-        </Modal.Header>
+      <header className="edit-workspace-header">
+        <div className="edit-workspace-heading">
+          <span className="edit-workspace-eyebrow">
+            WORKSPACE SETTINGS / 02
+          </span>
 
-        <Modal.Body>
-          <form>
-            <input
-              type="text"
-              placeholder="Edit Workspace Name"
-              className="pop-placeholder"
-              value={inputValue}
-              onChange={handleChange}
-            />
-          </form>
-        </Modal.Body>
+          <h2 id="edit-workspace-title" className="edit-workspace-title">
+            Rename this space.
+          </h2>
 
-        <Modal.Footer>
-          <Button
-            type="submit"
-            onClick={handleWorkspace}
-            disabled={isSaveButtonDisabled} // Disable button conditionally
+          <p className="edit-workspace-description">
+            Give this workspace a name that feels right.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="edit-workspace-close"
+          onClick={onClose}
+          disabled={isSaving}
+          aria-label="Close dialog"
+        >
+          <CloseRoundedIcon />
+        </button>
+      </header>
+
+      <form onSubmit={handleWorkspace}>
+        <div className="edit-workspace-body">
+          <label htmlFor="workspace-name" className="edit-workspace-label">
+            Workspace name
+          </label>
+
+          <input
+            id="workspace-name"
+            type="text"
+            placeholder="e.g. Brand Assets"
+            className="edit-workspace-input"
+            value={inputValue}
+            onChange={(event) => {
+              setInputValue(event.target.value);
+              setErrorMessage("");
+            }}
+            maxLength={60}
+            autoFocus
+            disabled={isSaving}
+          />
+
+          <div className="edit-workspace-input-meta">
+            <p className="edit-workspace-hint">
+              Keep it short, clear and easy to recognise.
+            </p>
+            <span>{inputValue.length}/60</span>
+          </div>
+
+          {errorMessage && (
+            <div className="edit-workspace-error" role="alert">
+              {errorMessage}
+            </div>
+          )}
+        </div>
+
+        <footer className="edit-workspace-footer">
+          <button
+            type="button"
+            className="edit-workspace-cancel"
+            onClick={onClose}
+            disabled={isSaving}
           >
-            Save changes
-          </Button>
-        </Modal.Footer>
-      </Modal.Dialog>
-    </div>
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="edit-workspace-save"
+            disabled={isSaveButtonDisabled}
+          >
+            {isSaving ? (
+              <>
+                <span className="edit-workspace-spinner" />
+                Saving...
+              </>
+            ) : (
+              "Save changes"
+            )}
+          </button>
+        </footer>
+      </form>
+    </section>
   );
 };
 

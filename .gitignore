@@ -1,5 +1,14 @@
-Backend/node_modules
-Backend/.env
-Backend/uploads
-Backend/aws.js
-frontend/node_modules
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build files
+build/
+dist/
+
+# Logs
+npm-debug.log*

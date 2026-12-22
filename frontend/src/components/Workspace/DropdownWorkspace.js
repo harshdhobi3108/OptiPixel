@@ -1,66 +1,112 @@
 import React, { useState } from "react";
-import "./Dropdown.css";
-import EditWorkspace from "./EditWorkspace";
 import axios from "axios";
+
+import EditRoundedIcon from "@mui/icons-material/EditRounded";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+
+import EditWorkspace from "./EditWorkspace";
+import "./Dropdown.css";
 
 const DropdownWorkspace = ({
   workspaceDetails,
   updateWorkspaceName,
   removeWorkspace,
 }) => {
-  const [editForm, setEditForm] = useState(false);
-
-  const handleEdit = () => {
-    setEditForm(true);
-  };
+  const [showEdit, setShowEdit] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
+    const workspaceName = workspaceDetails?.name;
+    if (!workspaceName || isDeleting) return;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${workspaceName}"?`
+    );
+
+    if (!confirmed) return;
+
     try {
-      removeWorkspace(workspaceDetails.name);
+      setIsDeleting(true);
+
       const response = await axios.get(
-        `http://localhost:4000/pic/deleteWS/${workspaceDetails.name}`,
-        {
-          withCredentials: true,
-        }
+        `http://localhost:4000/pic/deleteWS/${encodeURIComponent(
+          workspaceName
+        )}`,
+        { withCredentials: true }
       );
-      console.log(response);
-      if (response.data.message === "WorskSpace deleted") {
-        alert("Workspace deleted successfully !");
-      } else if (response.data.success === false && response.status === 200) {
-        alert(response.data.message);
+
+      if (
+        response.data?.message === "WorskSpace deleted" ||
+        response.data?.success === true
+      ) {
+        removeWorkspace(workspaceName);
+        window.alert("Workspace deleted successfully.");
+      } else {
+        window.alert(
+          response.data?.message || "Unable to delete workspace."
+        );
       }
     } catch (error) {
-      console.error(error);
+      console.error("Workspace deletion failed:", error);
+      window.alert(
+        error.response?.data?.message ||
+          "Something went wrong. Please try again."
+      );
+    } finally {
+      setIsDeleting(false);
     }
   };
 
   return (
-    <div>
-      <ul className="workspace-list">
+    <>
+      <ul className="workspace-list" aria-label="Workspace actions">
         <li>
-          <button className="workspace-btn" onClick={handleEdit}>
-            Edit Workspace
+          <button
+            type="button"
+            className="workspace-btn"
+            onClick={() => setShowEdit(true)}
+            disabled={isDeleting}
+          >
+            <span className="workspace-action-icon">
+              <EditRoundedIcon />
+            </span>
+            Edit workspace
           </button>
         </li>
+
         <li>
-          <button className="workspace-btn" onClick={handleDelete}>
-            Delete Workspace
+          <button
+            type="button"
+            className="workspace-btn workspace-delete-btn"
+            onClick={handleDelete}
+            disabled={isDeleting}
+          >
+            <span className="workspace-action-icon">
+              <DeleteOutlineRoundedIcon />
+            </span>
+            {isDeleting ? "Deleting..." : "Delete workspace"}
           </button>
         </li>
       </ul>
-      {editForm && (
-        <div className="popup-modal">
+
+      {showEdit && (
+        <div
+          className="popup-modal"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowEdit(false);
+          }}
+        >
           <div className="popup-form-container">
             <EditWorkspace
-              onClose={() => setEditForm(false)}
+              onClose={() => setShowEdit(false)}
               workspaceDetails={workspaceDetails}
               updateWorkspaceName={updateWorkspaceName}
             />
           </div>
-          <div className="popup-backdrop" onClick={() => setEditForm(false)} />
         </div>
       )}
-    </div>
+    </>
   );
 };
 

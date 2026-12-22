@@ -1,14 +1,416 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-    "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  min-height: 100vh;
+
+/* =========================================
+   OPTIPIXEL — GLOBAL APPLICATION LAYOUT
+   Editorial Creative Studio
+   Desktop-first / Dark / Responsive
+========================================= */
+
+:root {
+  color-scheme: dark;
+
+  --op-bg: #111111;
+  --op-sidebar: #171715;
+  --op-surface: #1d1d1b;
+  --op-surface-hover: #252522;
+
+  --op-text: #f5f2ec;
+  --op-text-secondary: #a1a09a;
+  --op-text-muted: #70706b;
+
+  --op-accent: #ff8a50;
+  --op-accent-hover: #ffa174;
+  --op-accent-soft: rgba(255, 138, 80, 0.12);
+
+  --op-border: rgba(255, 255, 255, 0.08);
+  --op-border-strong: rgba(255, 255, 255, 0.13);
+
+  --op-sidebar-width: 248px;
+  --op-header-height: 64px;
+
+  --op-radius-sm: 6px;
+  --op-radius-md: 10px;
+  --op-radius-lg: 14px;
+
+  --op-transition: 180ms ease;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
+/* =========================================
+   RESET
+========================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+
+  background: var(--op-bg);
+  color-scheme: dark;
+
+  scroll-behavior: smooth;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0;
+  padding: 0;
+
+  overflow-x: hidden;
+
+  background: var(--op-bg);
+  color: var(--op-text);
+
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0;
+  padding: 0;
+
+  background: var(--op-bg);
+}
+
+.App {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0;
+  padding: 0;
+
+  background: var(--op-bg);
+}
+
+/* =========================================
+   DESKTOP APPLICATION SHELL
+========================================= */
+
+.op-app-shell {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 100vh;
+  height: 100dvh;
+
+  margin: 0;
+  padding: 0;
+
+  overflow: hidden;
+
+  background: var(--op-bg);
+}
+
+/* =========================================
+   DESKTOP SIDEBAR
+========================================= */
+
+.op-app-shell > .op-sidebar {
+  position: relative;
+
+  flex: 0 0 var(--op-sidebar-width);
+
+  width: var(--op-sidebar-width);
+  min-width: var(--op-sidebar-width);
+  max-width: var(--op-sidebar-width);
+
+  height: 100%;
+  min-height: 0;
+
+  margin: 0;
+}
+
+/* =========================================
+   MAIN CONTENT AREA
+========================================= */
+
+.op-main-content {
+  position: relative;
+
+  display: block;
+  flex: 1 1 0%;
+
+  width: 0;
+  min-width: 0;
+  max-width: 100%;
+
+  height: 100%;
+  min-height: 0;
+
+  margin: 0;
+  padding: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior-y: contain;
+
+  background: var(--op-bg);
+  color: var(--op-text);
+
+  scrollbar-width: thin;
+  scrollbar-color: #414141 transparent;
+}
+
+/* Direct page children should use available width */
+
+.op-main-content > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* =========================================
+   GENERIC PAGE CONTAINER
+========================================= */
+
+.op-page-container {
+  display: block;
+
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 100%;
+
+  margin: 0;
+  padding: 0;
+
+  background: var(--op-bg);
+}
+
+/* =========================================
+   LEGACY CLASS COMPATIBILITY
+========================================= */
+
+.page,
+.content,
+.content-container,
+.content-cointainer,
+.dashboard {
+  background: var(--op-bg);
+  color: var(--op-text);
+}
+
+.page {
+  min-height: 100%;
+}
+
+.content-container,
+.content-cointainer {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* =========================================
+   FORMS AND CONTROLS
+========================================= */
+
+input,
+textarea,
+select {
+  color-scheme: dark;
+}
+
+button {
+  font-family: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #414141 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 20px;
+  background: #414141;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5b5b5b;
+}
+
+/* =========================================
+   BOOTSTRAP COMPATIBILITY
+========================================= */
+
+.container-fluid {
+  min-width: 0;
+}
+
+.row {
+  min-width: 0;
+}
+
+/* =========================================
+   AUTH PAGES
+========================================= */
+
+.op-auth-shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0;
+  padding: 24px;
+
+  background: var(--op-bg);
+}
+
+/* =========================================
+   LARGE DESKTOP
+========================================= */
+
+@media (min-width: 1440px) {
+  :root {
+    --op-sidebar-width: 260px;
+  }
+}
+
+/* =========================================
+   LAPTOP
+========================================= */
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  :root {
+    --op-sidebar-width: 220px;
+  }
+}
+
+/* =========================================
+   MOBILE LAYOUT
+========================================= */
+
+@media (max-width: 768px) {
+  .op-app-shell {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    overflow: visible;
+  }
+
+  .op-app-shell > .op-sidebar {
+    position: fixed;
+
+    top: 0;
+    left: 0;
+
+    width: min(290px, 86vw);
+    min-width: 0;
+    max-width: none;
+
+    height: 100vh;
+    height: 100dvh;
+
+    min-height: 0;
+
+    z-index: 1000;
+  }
+
+  .op-main-content {
+    display: block;
+    flex: none;
+
+    width: 100%;
+    max-width: 100%;
+
+    height: auto;
+    min-height: 0;
+
+    margin: 0;
+    padding: var(--op-header-height) 0 0;
+
+    overflow: visible;
+
+    overscroll-behavior-y: auto;
+  }
+
+  .op-page-container {
+    width: 100%;
+    min-width: 0;
+
+    min-height: calc(100vh - var(--op-header-height));
+    min-height: calc(100dvh - var(--op-header-height));
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+  :root {
+    --op-header-height: 60px;
+  }
+
+  .op-main-content {
+    padding-top: var(--op-header-height);
+  }
+
+  .op-page-container {
+    min-height: calc(100dvh - var(--op-header-height));
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

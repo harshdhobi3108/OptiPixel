@@ -1,69 +1,173 @@
-import React, { useState } from "react";
-import "./Workspace.css";
-import Button from "react-bootstrap/Button";
-import Modal from "react-bootstrap/Modal";
-import CloseButton from "react-bootstrap/esm/CloseButton";
+
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
+
+import "./Workspace.css";
+
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import FolderOpenOutlinedIcon from "@mui/icons-material/FolderOpenOutlined";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 
 const PopupForm = ({ onClose, addNewWorkspace }) => {
   const [workspaceName, setWorkspaceName] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
+  const [error, setError] = useState("");
+  const inputRef = useRef(null);
 
-  const handleChange = (event) => {
-    setWorkspaceName(event.target.value);
-  };
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
-  const handleCreateWorkspace = async () => {
+  const handleCreateWorkspace = async (event) => {
+    event.preventDefault();
+
+    const trimmedName = workspaceName.trim();
+
+    if (!trimmedName) {
+      setError("Please enter a workspace name.");
+      inputRef.current?.focus();
+      return;
+    }
+
+    if (isCreating) return;
+
     try {
+      setIsCreating(true);
+      setError("");
+
       const response = await axios.post(
         "http://localhost:4000/pic/addWS",
-        { name: workspaceName },
+        { name: trimmedName },
         { withCredentials: true }
       );
+
       if (response.data.message === "Workspace Added!") {
-        addNewWorkspace(workspaceName);
+        addNewWorkspace(trimmedName);
         onClose();
-        alert("Workspace created!");
       } else {
-        alert("Workspace name is not unique");
+        setError(
+          response.data.message ||
+            "This workspace name may already exist."
+        );
       }
-    } catch (error) {
-      console.error("Error creating workspace:", error);
+    } catch (err) {
+      console.error("Workspace creation failed:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Unable to create workspace. Please try again."
+      );
+    } finally {
+      setIsCreating(false);
     }
   };
 
   return (
     <div
-      className="modal show"
-      style={{ display: "block", position: "initial" }}
+      className="create-workspace-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-workspace-title"
     >
-      <Modal.Dialog>
-        <Modal.Header>
-          <Modal.Title>
-            <h4>Workspace Name</h4>
-          </Modal.Title>
-          <button onClick={onClose} className="Button-form">
-            <CloseButton />
+      <div className="create-workspace-header">
+        <div className="create-workspace-heading">
+          <span className="create-workspace-eyebrow">
+            OPTIPIXEL / NEW COLLECTION
+          </span>
+
+          <div className="create-workspace-title-row">
+            <div className="create-workspace-heading-icon">
+              <FolderOpenOutlinedIcon />
+            </div>
+
+            <h2 id="create-workspace-title">
+              A space of<br />
+              <em>your own.</em>
+            </h2>
+          </div>
+
+          <p>
+            Start a new collection. Give your next idea a place to take shape.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="create-workspace-close"
+          onClick={onClose}
+          disabled={isCreating}
+          aria-label="Close dialog"
+        >
+          <CloseRoundedIcon />
+        </button>
+      </div>
+
+      <form onSubmit={handleCreateWorkspace}>
+        <div className="create-workspace-body">
+          <label htmlFor="workspace-name" className="create-workspace-label">
+            GIVE YOUR WORKSPACE A NAME
+          </label>
+
+          <input
+            ref={inputRef}
+            id="workspace-name"
+            type="text"
+            className="create-workspace-input"
+            placeholder="e.g. Brand identity, Photography..."
+            value={workspaceName}
+            onChange={(event) => {
+              setWorkspaceName(event.target.value);
+              setError("");
+            }}
+            maxLength={60}
+            disabled={isCreating}
+            autoComplete="off"
+          />
+
+          <div className="create-workspace-input-meta">
+            <p className="create-workspace-hint">
+              Make it memorable. You can always rename it later.
+            </p>
+            <span>{workspaceName.length}/60</span>
+          </div>
+
+          {error && (
+            <div className="create-workspace-error" role="alert">
+              {error}
+            </div>
+          )}
+        </div>
+
+        <div className="create-workspace-footer">
+          <button
+            type="button"
+            className="create-workspace-cancel"
+            onClick={onClose}
+            disabled={isCreating}
+          >
+            Cancel
           </button>
-        </Modal.Header>
 
-        <Modal.Body>
-          <form onSubmit={(event) => event.preventDefault()}>
-            <input
-              type="text"
-              placeholder="Enter Workspace Name"
-              className="pop-placeholder"
-              value={workspaceName}
-              onChange={handleChange}
-            />
-          </form>
-        </Modal.Body>
-
-        <Modal.Footer>
-          <Button type="button" onClick={handleCreateWorkspace}>
-            Save changes
-          </Button>
-        </Modal.Footer>
-      </Modal.Dialog>
+          <button
+            type="submit"
+            className="create-workspace-submit"
+            disabled={!workspaceName.trim() || isCreating}
+          >
+            {isCreating ? (
+              <>
+                <span className="create-workspace-spinner" />
+                Creating...
+              </>
+            ) : (
+              <>
+                Create workspace
+                <ArrowForwardRoundedIcon />
+              </>
+            )}
+          </button>
+        </div>
+      </form>
     </div>
   );
 };

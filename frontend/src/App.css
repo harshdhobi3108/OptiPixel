@@ -1,84 +1,430 @@
-.App {
-  text-align: center;
+
+/* =========================================
+   OPTIPIXEL — GLOBAL APPLICATION LAYOUT
+   Desktop-first / Dark / Responsive
+   Graphite / Orange / Minimal
+========================================= */
+
+:root {
+  color-scheme: dark;
+
+  --op-bg: #111111;
+  --op-sidebar: #171717;
+  --op-surface: #1d1d1d;
+  --op-surface-hover: #252525;
+
+  --op-text: #f5f5f5;
+  --op-text-secondary: #a1a1a1;
+  --op-text-muted: #707070;
+
+  --op-accent: #ff8a50;
+  --op-accent-hover: #ffa174;
+  --op-accent-soft: rgba(255, 138, 80, 0.12);
+
+  --op-border: rgba(255, 255, 255, 0.08);
+  --op-border-strong: rgba(255, 255, 255, 0.13);
+
+  --op-sidebar-width: 248px;
+  --op-header-height: 64px;
+
+  --op-radius-sm: 6px;
+  --op-radius-md: 10px;
+  --op-radius-lg: 14px;
+
+  --op-transition: 180ms ease;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-.page {
-  display: flex; /* Enable flexbox layout for side-by-side elements */
-}
+/* =========================================
+   RESET
+========================================= */
 
-.page > * {
-  /* Target all direct children of .page */
-  flex: 1; /* Make each child element take up half the available space */
-  padding: 0; /* Remove any default padding */
-  border: none; /* Remove any default border */
-}
-.content-container {
-  flex: 1;
-  padding: 1rem; /* Add some padding */
-}
-
-.dashboard {
-  flex: 1;
-  padding: 1rem;
-  min-width: 1000px;
-  display: flex;
-  flex-direction: column;
-  background-color: #f0f0f0;
-  height: 100vh;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  min-width: 200px;
+}
+
+html {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+
+  background: var(--op-bg);
+  color-scheme: dark;
+
+  scroll-behavior: smooth;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+
+  overflow-x: hidden;
+
+  background: var(--op-bg);
+  color: var(--op-text);
+
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0;
+  padding: 0;
+
+  background: var(--op-bg);
+}
+
+.App {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0;
+  padding: 0;
+
+  background: var(--op-bg);
+}
+
+/* =========================================
+   DESKTOP APPLICATION SHELL
+========================================= */
+
+.op-app-shell {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 100vh;
+  height: 100dvh;
+
+  margin: 0;
+  padding: 0;
+
+  overflow: hidden;
+
+  background: var(--op-bg);
+}
+
+/* =========================================
+   DESKTOP SIDEBAR
+========================================= */
+
+.op-app-shell > .op-sidebar {
+  position: relative;
+
+  flex: 0 0 var(--op-sidebar-width);
+
+  width: var(--op-sidebar-width);
+  min-width: var(--op-sidebar-width);
+  max-width: var(--op-sidebar-width);
+
+  height: 100%;
+  min-height: 0;
+
   margin: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.op-main-content {
+  position: relative;
+
+  display: block;
+  flex: 1 1 0%;
+
+  width: auto;
+  min-width: 0;
+
+  height: 100%;
+  min-height: 0;
+
+  margin: 0;
+  padding: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior-y: contain;
+
+  background: var(--op-bg);
+  color: var(--op-text);
+
+  scrollbar-width: thin;
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+/* =========================================
+   PAGE CONTAINER
+========================================= */
+
+.op-page-container {
+  display: block;
+
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 100%;
+
+  margin: 0;
+  padding: 0;
+
+  background: var(--op-bg);
+}
+
+/* =========================================
+   DASHBOARD PAGE
+========================================= */
+
+.dashboard-page {
   display: flex;
   flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+
+  height: auto;
+
+  margin: 0;
+
+  background: var(--op-bg);
+}
+
+/* =========================================
+   LEGACY CLASS COMPATIBILITY
+========================================= */
+
+.page,
+.content,
+.content-container,
+.content-cointainer,
+.dashboard {
+  background: var(--op-bg);
+  color: var(--op-text);
+}
+
+.page {
+  min-height: 100%;
+}
+
+.content-container,
+.content-cointainer {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* =========================================
+   FORMS AND CONTROLS
+========================================= */
+
+input,
+textarea,
+select {
+  color-scheme: dark;
+}
+
+button {
+  font-family: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #414141 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 20px;
+  background: #414141;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5b5b5b;
+}
+
+/* =========================================
+   BOOTSTRAP COMPATIBILITY
+========================================= */
+
+.container-fluid {
+  min-width: 0;
+}
+
+.row {
+  min-width: 0;
+}
+
+/* =========================================
+   AUTH PAGES
+========================================= */
+
+.op-auth-shell {
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0;
+  padding: 24px;
+
+  background: var(--op-bg);
 }
 
-.App-link {
-  color: #61dafb;
-}
+/* =========================================
+   LARGE DESKTOP
+========================================= */
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
+@media (min-width: 1440px) {
+  :root {
+    --op-sidebar-width: 260px;
   }
-  to {
-    transform: rotate(360deg);
+}
+
+/* =========================================
+   LAPTOP
+========================================= */
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  :root {
+    --op-sidebar-width: 220px;
   }
 }
-.App {
-  display: flex;
-  flex-direction: column; /* Stack content vertically by default */
-  justify-content: center;
+
+/* =========================================
+   MOBILE LAYOUT
+========================================= */
+
+@media (max-width: 768px) {
+  .op-app-shell {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    overflow: visible;
+  }
+
+  .op-app-shell > .op-sidebar {
+    position: fixed;
+
+    top: 0;
+    left: 0;
+
+    width: min(290px, 86vw);
+    min-width: 0;
+    max-width: none;
+
+    height: 100vh;
+    height: 100dvh;
+
+    min-height: 0;
+  }
+
+  .op-main-content {
+    display: block;
+    flex: none;
+
+    width: 100%;
+    height: auto;
+    min-height: 0;
+
+    margin: 0;
+    padding: var(--op-header-height) 0 0;
+
+    overflow: visible;
+
+    overscroll-behavior-y: auto;
+  }
+
+  .op-page-container {
+    width: 100%;
+
+    min-height: calc(100vh - var(--op-header-height));
+    min-height: calc(100dvh - var(--op-header-height));
+  }
+
+  .dashboard-page {
+    width: 100%;
+    min-height: calc(100vh - var(--op-header-height));
+    min-height: calc(100dvh - var(--op-header-height));
+
+    height: auto;
+  }
 }
 
-.content {
-  flex: 1;
-  padding: 1rem;
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+  :root {
+    --op-header-height: 60px;
+  }
+
+  .op-main-content {
+    padding-top: 60px;
+  }
+
+  .op-page-container {
+    min-height: calc(100dvh - 60px);
+  }
+
+  .dashboard-page {
+    min-height: calc(100dvh - 60px);
+  }
 }
 
+/* =========================================
+   REDUCED MOTION
+========================================= */
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-
-
-
-
-
-
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

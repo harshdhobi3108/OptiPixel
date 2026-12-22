@@ -1,4 +1,6 @@
-import * as React from "react";
+
+import React from "react";
+
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -6,74 +8,88 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
+
 import moment from "moment";
 
 export default function BasicTable({ tableData }) {
-  let rows = tableData.uploadedImages;
+  const rows = Array.isArray(tableData?.uploadedImages)
+    ? tableData.uploadedImages
+    : [];
+
   return (
-    <div className="table">
+    <div className="recent-uploads-table">
       <TableContainer
         component={Paper}
-        style={{
-          boxShadow: "50px 50px 60px 20px #80808029",
-          borderRadius: "20px",
-          width: "900px",
-          alignSelf: "center",
-          maxHeight: "300px",
-          justifyContent: "center",
-        }}
+        elevation={0}
+        className="recent-uploads-container"
       >
         <Table
-          sx={{
-            tableLayout: "fixed",
-            borderRadius: "20px",
-            justifyContent: "center",
-          }}
-          aria-label="simple table"
+          className="recent-uploads-mui-table"
+          aria-label="Recent uploaded images"
+          stickyHeader
         >
           <TableHead>
             <TableRow>
-              <TableCell
-                align="center"
-                style={{ fontSize: "20px", color: "green", fontWeight: "bold" }}
-              >
-                Image
+              <TableCell align="left">
+                IMAGE
               </TableCell>
-              <TableCell
-                align="center"
-                style={{ fontSize: "20px", color: "green", fontWeight: "bold" }}
-              >
-                Date
+
+              <TableCell align="right">
+                UPLOADED DATE
               </TableCell>
             </TableRow>
           </TableHead>
+
           <TableBody>
-            {rows &&
-              rows.map((row) => (
+            {rows.map((row, index) => {
+              const imageName = row?.name || `image-${index + 1}`;
+              const uploadedDate = row?.uploadedAt;
+
+              const formattedDate =
+                uploadedDate && moment(uploadedDate).isValid()
+                  ? moment(uploadedDate).format("DD MMM YYYY")
+                  : "Date unavailable";
+
+              return (
                 <TableRow
-                  key={row.name}
-                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                  key={`${imageName}-${index}`}
+                  hover
                 >
                   <TableCell
-                    align="center"
                     component="th"
                     scope="row"
-                    style={{ fontSize: "17px" }}
+                    className="recent-upload-image-cell"
                   >
-                    <a
-                      href={`http://localhost:4000/load/${row.name}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {row.name}
-                    </a>
+                    <div className="recent-upload-image-info">
+                      <div className="recent-upload-image-icon">
+                        <span>IMG</span>
+                      </div>
+
+                      <a
+                        href={`http://localhost:4000/load/${encodeURIComponent(
+                          imageName
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="recent-upload-image-link"
+                        title={`Open ${imageName}`}
+                      >
+                        {imageName}
+                      </a>
+                    </div>
                   </TableCell>
 
-                  <TableCell align="center" style={{ fontSize: "17px" }}>
-                    {moment(row.uploadedAt).format("MM-DD-YYYY")}
+                  <TableCell
+                    align="right"
+                    className="recent-upload-date-cell"
+                  >
+                    <span className="recent-upload-date">
+                      {formattedDate}
+                    </span>
                   </TableCell>
                 </TableRow>
-              ))}
+              );
+            })}
           </TableBody>
         </Table>
       </TableContainer>

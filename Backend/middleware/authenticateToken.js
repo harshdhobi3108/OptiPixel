@@ -1,32 +1,52 @@
-const jwt = require('jsonwebtoken')
-const { StatusCodes } = require('http-status-codes');
-module.exports =  (req, res, next) => {
+
+const jwt = require("jsonwebtoken");
+const { StatusCodes } = require("http-status-codes");
+
+module.exports = (req, res, next) => {
   try {
-      console.log(req.cookies);
-      let token = req.cookies.accessToken;
-      if (token == null) {
-        return res.status(StatusCodes.UNAUTHORIZED).json({
-          message: "Unauthorized",
-          success: false
-        });
-      }
-      jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
-        if (err) {
-          return res.status(StatusCodes.UNAUTHORIZED).json({
-            message: "Unauthorized",
-            success: false
-          });
-        }  else {
-          req.user = user;
-          console.log("user",user);
-          next();
-        }
-      });
-    } catch (error) {
-      console.log(error);
-      return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
-        message: error.message,
-        success: false
+    const token = req.cookies?.accessToken;
+
+    if (!token) {
+      return res.status(StatusCodes.UNAUTHORIZED).json({
+        success: false,
+        message: "Authentication required. Please login.",
       });
     }
-  };
+
+    if (!process.env.ACCESS_TOKEN_SECRET) {
+      console.error("ACCESS_TOKEN_SECRET is missing");
+      return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+        success: false,
+        message: "Server authentication configuration error",
+      });
+    }
+
+    jwt.verify(
+      token,
+      process.env.ACCESS_TOKEN_SECRET,
+      (error, decodedUser) => {
+        if (error) {
+          const message =
+            error.name === "TokenExpiredError"
+              ? "Session expired. Please login again."
+              : "Invalid authentication token. Please login again.";
+
+          return res.status(StatusCodes.UNAUTHORIZED).json({
+            success: false,
+            message,
+          });
+        }
+
+        req.user = decodedUser;
+        next();
+      }
+    );
+  } catch (error) {
+    console.error("Authentication middleware error:", error.message);
+
+    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: "Authentication failed due to a server error",
+    });
+  }
+};
