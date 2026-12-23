@@ -1,4 +1,3 @@
-
 import React, { useContext, useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -21,7 +20,7 @@ const navigationItems = [
     number: "01",
     name: "Overview",
     originalName: "Dashboard",
-    path: "/",
+    path: "/dashboard",
     icon: <HomeIcon />,
     end: true,
   },
@@ -146,10 +145,10 @@ const Navbar = () => {
       {/* MOBILE HEADER */}
       <header className="op-mobile-header">
         <NavLink
-          to="/"
+          to="/dashboard"
           className="op-mobile-brand"
           onClick={closeMobileMenu}
-          aria-label="OptiPixel home"
+          aria-label="OptiPixel dashboard"
         >
           <span className="op-brand-symbol">O</span>
 
@@ -195,10 +194,10 @@ const Navbar = () => {
         {/* BRAND */}
         <div className="op-sidebar-brand">
           <NavLink
-            to="/"
+            to="/dashboard"
             className="op-sidebar-brand-link"
             onClick={closeMobileMenu}
-            aria-label="OptiPixel home"
+            aria-label="OptiPixel dashboard"
           >
             <span className="op-brand-symbol">O</span>
 
