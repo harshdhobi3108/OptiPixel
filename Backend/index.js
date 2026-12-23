@@ -5,34 +5,112 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const compression = require("compression");
+const cookieParser = require("cookie-parser");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
+
+// ---------------------------------------------
+// ROUTES
+// ---------------------------------------------
 
 const userRoutes = require("./routes/user.routes");
 const loadRoutes = require("./routes/load.routes");
 const picRoutes = require("./routes/pics.routes");
 const verifyRoutes = require("./routes/verify.routes");
 
-app.use(express.json());
-app.use(compression());
+// ---------------------------------------------
+// FRONTEND CORS CONFIGURATION
+// ---------------------------------------------
+
+const allowedOrigins = (
+  process.env.FRONTEND_URL || "http://localhost:3000"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+// ---------------------------------------------
+// GLOBAL MIDDLEWARE
+// ---------------------------------------------
 
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: (origin, callback) => {
+      // Allow requests without an Origin header (e.g. server-to-server).
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origin not allowed by CORS."));
+    },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
+
+app.use(express.json());
+app.use(cookieParser());
+app.use(compression());
+
+// ---------------------------------------------
+// ROUTE REGISTRATION
+// ---------------------------------------------
 
 app.use("/", userRoutes);
 app.use("/load", loadRoutes);
 app.use("/pic", picRoutes);
 app.use("/verify", verifyRoutes);
 
+// ---------------------------------------------
+// HEALTH CHECK
+// ---------------------------------------------
+
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "OptiPixel backend is running.",
+    database: mongoose.connection.readyState === 1
+      ? "connected"
+      : "disconnected",
+  });
+});
+
+// ---------------------------------------------
+// ERROR HANDLER
+// ---------------------------------------------
+
+app.use((error, req, res, next) => {
+  console.error("Backend error:", error.message);
+
+  if (error.message === "Origin not allowed by CORS.") {
+    return res.status(403).json({
+      success: false,
+      message: "Request origin is not allowed.",
+    });
+  }
+
+  return res.status(500).json({
+    success: false,
+    message: "Internal server error.",
+  });
+});
+
+// ---------------------------------------------
+// DATABASE + SERVER STARTUP
+// ---------------------------------------------
+
 const run = async () => {
   try {
     if (!process.env.MONGODB_URI) {
       throw new Error("MONGODB_URI is missing from .env file");
+    }
+
+    if (!process.env.FRONTEND_URL) {
+      console.warn(
+        "FRONTEND_URL is not configured. Using localhost:3000."
+      );
     }
 
     await mongoose.connect(process.env.MONGODB_URI);
@@ -41,6 +119,7 @@ const run = async () => {
 
     app.listen(PORT, () => {
       console.log(`Server listening on port ${PORT}`);
+      console.log("Allowed frontend origins:", allowedOrigins);
     });
   } catch (error) {
     console.error("Backend startup failed:", error.message);

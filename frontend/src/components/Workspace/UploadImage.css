@@ -1,5 +1,7 @@
+
 /* =========================================
    OPTIPIXEL — EDITORIAL IMAGE UPLOAD
+   Animated Cloud Upload Experience
 ========================================= */
 
 .upload-image-modal {
@@ -35,7 +37,7 @@
   background: #1b1b18;
   color: #f4f0e8;
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
-  animation: uploadImageEnter 220ms ease-out;
+  animation: uploadImageEnter 350ms cubic-bezier(.2,.8,.2,1);
 }
 
 .upload-image-header {
@@ -90,6 +92,7 @@
 .upload-image-close:hover:not(:disabled) {
   border-color: #ff8a50;
   color: #ff8a50;
+  transform: rotate(90deg);
 }
 
 .upload-image-close svg {
@@ -156,6 +159,7 @@
   border: 1px solid #604936;
   border-radius: 50%;
   color: #ff9a68;
+  animation: uploadIconFloat 3s ease-in-out infinite;
 }
 
 .upload-image-icon svg {
@@ -223,6 +227,7 @@
   padding: 12px;
   border: 1px solid #38372f;
   background: #151512;
+  animation: uploadFadeUp 300ms ease both;
 }
 
 .upload-image-file-mark {
@@ -291,7 +296,168 @@
   color: #ffad96;
   font-size: 10px;
   line-height: 1.6;
+  animation: uploadFadeUp 250ms ease both;
 }
+
+/* =========================================
+   ANIMATED UPLOAD PROGRESS PANEL
+========================================= */
+
+.upload-progress-section {
+  position: relative;
+  margin-top: 18px;
+  padding: 19px 17px 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 138, 80, 0.25);
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(217, 119, 87, 0.13),
+      transparent 55%
+    ),
+    linear-gradient(145deg, #24211c, #171714 75%);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.2),
+    inset 0 1px rgba(255, 255, 255, 0.025);
+  animation: uploadPanelEnter 450ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+/* Decorative animated light */
+
+.upload-progress-section::before {
+  content: "";
+  position: absolute;
+  top: -55px;
+  right: -35px;
+  width: 130px;
+  height: 130px;
+  border: 1px solid rgba(255, 153, 104, 0.12);
+  border-radius: 50%;
+  animation: uploadOrbit 8s linear infinite;
+  pointer-events: none;
+}
+
+.upload-progress-section::after {
+  content: "";
+  position: absolute;
+  top: -35px;
+  right: -15px;
+  width: 90px;
+  height: 90px;
+  border: 1px solid rgba(255, 153, 104, 0.08);
+  border-radius: 50%;
+  animation: uploadOrbit 6s linear infinite reverse;
+  pointer-events: none;
+}
+
+.upload-progress-heading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.upload-progress-heading span {
+  color: #d8d2c7;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  letter-spacing: 0.1px;
+}
+
+.upload-progress-heading strong {
+  color: #ff9a68;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 27px;
+  font-weight: 400;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 20px rgba(255, 138, 80, 0.25);
+  animation: uploadPercentagePulse 1.8s ease-in-out infinite;
+}
+
+/* Progress track */
+
+.upload-progress-track {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 20px;
+  background: #39342d;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Actual Axios progress fill */
+
+.upload-progress-track > div {
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #b85d40,
+    #e8895f,
+    #ffb17f
+  ) !important;
+  box-shadow:
+    0 0 10px rgba(217, 119, 87, 0.55),
+    0 0 22px rgba(217, 119, 87, 0.18);
+}
+
+/* Moving shimmer */
+
+.upload-progress-track > div::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.7),
+    transparent
+  );
+  animation: uploadShimmer 1.35s ease-in-out infinite;
+}
+
+.upload-progress-heading + .upload-progress-track {
+  animation: uploadTrackGlow 2s ease-in-out infinite;
+}
+
+.upload-progress-section small {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: 13px;
+  color: #969084;
+  font-size: 9px;
+  line-height: 1.6;
+  letter-spacing: 0.2px;
+}
+
+.upload-progress-section small::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #78a17a;
+  box-shadow: 0 0 9px rgba(120, 161, 122, 0.7);
+  vertical-align: 1px;
+  animation: uploadStatusPulse 1.5s ease-in-out infinite;
+}
+
+/* =========================================
+   FOOTER AND ACTIONS
+========================================= */
 
 .upload-image-footer {
   display: flex;
@@ -350,10 +516,115 @@
   cursor: not-allowed;
 }
 
+/* =========================================
+   ANIMATIONS
+========================================= */
+
 @keyframes uploadImageEnter {
-  from { opacity: 0; transform: translateY(12px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.975);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
+
+@keyframes uploadPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes uploadFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes uploadIconFloat {
+  0%, 100% {
+    transform: translateY(0);
+    box-shadow: 0 0 0 rgba(255, 138, 80, 0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+    box-shadow: 0 9px 22px rgba(255, 138, 80, 0.12);
+  }
+}
+
+@keyframes uploadShimmer {
+  0% {
+    left: -60%;
+  }
+
+  100% {
+    left: 120%;
+  }
+}
+
+@keyframes uploadPercentagePulse {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes uploadTrackGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(217, 119, 87, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 12px rgba(217, 119, 87, 0.12);
+  }
+}
+
+@keyframes uploadStatusPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes uploadOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
 
 @media (max-width: 520px) {
   .upload-image-modal {
@@ -388,11 +659,35 @@
     flex: 1;
     padding: 0 10px;
   }
+
+  .upload-progress-section {
+    padding: 16px 13px 14px;
+  }
+
+  .upload-progress-heading span {
+    font-size: 13px;
+  }
+
+  .upload-progress-heading strong {
+    font-size: 24px;
+  }
 }
 
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
 @media (prefers-reduced-motion: reduce) {
-  .upload-image-dialog {
-    animation: none;
+  .upload-image-dialog,
+  .upload-image-icon,
+  .upload-progress-section,
+  .upload-progress-section::before,
+  .upload-progress-section::after,
+  .upload-progress-heading strong,
+  .upload-progress-heading + .upload-progress-track,
+  .upload-progress-track > div::after,
+  .upload-progress-section small::before {
+    animation: none !important;
   }
 
   .upload-image-dropzone,

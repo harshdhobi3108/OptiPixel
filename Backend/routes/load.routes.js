@@ -1,127 +1,197 @@
+
 const express = require("express");
-const { StatusCodes } = require("http-status-codes");
-const router = express.Router();
-const sharp = require("sharp");
-const AWS = require("aws-sdk");
-const s3 = new AWS.S3();
 const path = require("path");
-const https = require("https");
-const fs = require("fs");
+const { StatusCodes } = require("http-status-codes");
+const AWS = require("aws-sdk");
+const sharp = require("sharp");
 
-function notDownloadImage(url) {
-  return new Promise((resolve, reject) => {
-    https
-      .get(url, (res) => {
-        let data = [];
+const authenticateToken = require("../middleware/authenticateToken");
+const WS = require("../schemas/workspaceSchema");
 
-        res.on("data", (chunk) => {
-          data.push(chunk);
-        });
+const router = express.Router();
 
-        res.on("end", () => {
-          const buffer = Buffer.concat(data);
-          resolve(buffer);
-        });
+// AWS S3 configuration
+const s3 = new AWS.S3({
+  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  region: process.env.AWS_REGION,
+});
 
-        res.on("error", (err) => {
-          console.error("Error downloading image:", err);
-          reject(err);
-        });
-      })
-      .on("error", (err) => {
-        console.error("Error making HTTP request:", err);
-        reject(err);
-      });
+const BUCKET_NAME = process.env.AWS_S3_BUCKET;
+
+const SUPPORTED_FORMATS = {
+  jpg: "jpeg",
+  jpeg: "jpeg",
+  png: "png",
+  webp: "webp",
+  avif: "avif",
+};
+
+const CONTENT_TYPES = {
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  avif: "image/avif",
+};
+
+// Apply private cache headers to every response.
+const preventCaching = (req, res, next) => {
+  res.set({
+    "Cache-Control": "private, no-store, no-cache, must-revalidate, max-age=0",
+    Pragma: "no-cache",
+    Expires: "0",
+    "X-Content-Type-Options": "nosniff",
+    Vary: "Cookie",
   });
-}
 
-function downloadImage(url, filepath) {
-  return new Promise((resolve, reject) => {
-    https
-      .get(url, (res) => {
-        const fileStream = fs.createWriteStream(filepath);
-        console.log(res);
-        res
-          .pipe(fileStream)
-          .on("error", (err) => {
-            console.error("Error downloading image:", err);
-            reject(err);
-          })
-          .once("close", () => {
-            console.log("Image downloaded successfully!");
-            resolve();
-          });
-      })
-      .on("error", (err) => {
-        console.error("Error making HTTP request:", err);
-        reject(err);
-      });
-  });
-}
+  next();
+};
 
-router.get("/:img", async (req, res) => {
-  const img = req.params.img;
-  const { w, h, f } = req.query;
-
+// Secure image access
+router.get("/:img", preventCaching, authenticateToken, async (req, res) => {
   try {
-    // Fetch image from S3
-    /*const params = {
-            Bucket: 'opti-snap9574',
-            Key: img
-        };
-        console.time("image")
-        const data = await s3.getObject(params).promise();
-        console.timeEnd("image")
-        let image = sharp(data.Body);
-        if (w) image = image.resize(parseInt(w));
-        if (h) image = image.resize({ height: parseInt(h) });
-        if (f) image = image.toFormat(f);
-        image.jpeg({ quality: 50 })
-        const buffer = await image.toBuffer();
-        res.type(image/${f || 'jpeg'}).send(buffer);*/
+    const img = req.params.img;
+    const { w, h, f } = req.query;
 
-    // downloading
-    /*const imageUrl = AWS_BUCKET_URL+img;
-        const filePath = ./uploads/${img};
+    // Validate S3 configuration
+    if (!BUCKET_NAME) {
+      return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+        success: false,
+        message: "Image storage is not configured.",
+      });
+    }
 
-        await downloadImage(imageUrl, filePath);
+    // Validate filename
+    if (
+      !img ||
+      img !== path.basename(img) ||
+      img.includes("..") ||
+      img.includes("/") ||
+      img.includes("\\")
+    ) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: "Invalid image filename.",
+      });
+    }
 
-        const imagePath = path.join(__dirname, '../uploads', img);
-        fs.readFile(imagePath, async (err, data) => {
-            if (err) {
-                console.error("Error reading file:", err);
-                return res.status(500).send('Error processing image');
-            }
-            console.log("data read successfully");
-            // Apply transformations
-            const image = sharp(data);
+    // Verify image ownership
+    const imageBelongsToUser = await WS.exists({
+      uid: req.user.id,
+      "images.name": img,
+    });
 
-            if (w) image = image.resize(parseInt(w));
-            if (h) image = image.resize({ height: parseInt(h) });
-            if (f) image = image.toFormat(f);
-            image.jpeg({ quality: 50 })
-            const buffer = await image.toBuffer();
-            res.type(image/${f || 'jpeg'}).send(buffer);
-        });*/
+    if (!imageBelongsToUser) {
+      return res.status(StatusCodes.NOT_FOUND).json({
+        success: false,
+        message: "Image not found.",
+      });
+    }
 
-    //not downloading
-    //const imageUrl = process.env.AWS_CLOUDFRONT_URL + img;
-    const imageUrl = process.env.AWS_BUCKET_URL + img;
-    const filePath = `./uploads/${img}`;
-    console.time("fetch image");
-    let image = await notDownloadImage(imageUrl, filePath);
-    console.timeEnd("fetch image");
-    image = sharp(image);
+    // Validate dimensions
+    const width = w === undefined ? null : Number(w);
+    const height = h === undefined ? null : Number(h);
 
-    if (w) image = image.resize(parseInt(w));
-    if (h) image = image.resize({ height: parseInt(h) });
-    if (f) image = image.toFormat(f);
-    image.jpeg({ quality: 50 });
-    const buffer = await image.toBuffer();
-    res.type(`image/${f || "jpeg"}`).send(buffer);
-  } catch (err) {
-    console.error("error: ", err);
-    res.status(500).send("Error processing image");
+    if (
+      (width !== null &&
+        (!Number.isInteger(width) || width < 1 || width > 4096)) ||
+      (height !== null &&
+        (!Number.isInteger(height) || height < 1 || height > 4096))
+    ) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: "Invalid image dimensions.",
+      });
+    }
+
+    // Validate output format
+    const requestedFormat = f
+      ? String(f).toLowerCase()
+      : "jpeg";
+
+    const outputFormat = SUPPORTED_FORMATS[requestedFormat];
+
+    if (!outputFormat) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: "Unsupported image format.",
+      });
+    }
+
+    // Fetch from private S3 bucket
+    const s3Response = await s3
+      .getObject({
+        Bucket: BUCKET_NAME,
+        Key: img,
+      })
+      .promise();
+
+    if (!s3Response.Body) {
+      return res.status(StatusCodes.NOT_FOUND).json({
+        success: false,
+        message: "Image not found.",
+      });
+    }
+
+    // Process image
+    let image = sharp(s3Response.Body, {
+      failOn: "error",
+      limitInputPixels: 25000000,
+    });
+
+    if (width !== null || height !== null) {
+      image = image.resize({
+        width: width || undefined,
+        height: height || undefined,
+        fit: "inside",
+        withoutEnlargement: true,
+      });
+    }
+
+    const processedBuffer = await image
+      .toFormat(outputFormat, { quality: 80 })
+      .toBuffer();
+
+    res.set({
+      "Content-Type": CONTENT_TYPES[outputFormat],
+      "Content-Length": processedBuffer.length,
+    });
+
+    return res.status(StatusCodes.OK).send(processedBuffer);
+
+  } catch (error) {
+    console.error("Secure image processing error:", {
+      message: error.message,
+      code: error.code,
+      statusCode: error.statusCode,
+    });
+
+    if (
+      error.code === "NoSuchKey" ||
+      error.code === "NotFound" ||
+      error.statusCode === 404
+    ) {
+      return res.status(StatusCodes.NOT_FOUND).json({
+        success: false,
+        message: "Image not found in storage.",
+      });
+    }
+
+    if (
+      error.code === "AccessDenied" ||
+      error.code === "InvalidAccessKeyId" ||
+      error.code === "SignatureDoesNotMatch"
+    ) {
+      return res.status(StatusCodes.FORBIDDEN).json({
+        success: false,
+        message: "Unable to access image storage.",
+      });
+    }
+
+    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: "Error processing image.",
+    });
   }
 });
 

@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -15,14 +16,38 @@ import { ToastContainer, toast } from "react-toastify";
 
 import "react-toastify/dist/ReactToastify.css";
 
+// ---------------------------------------------
+// API CONFIGURATION
+// ---------------------------------------------
+
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:4000"
+).replace(/\/+$/, "");
+
 export default function TableWorkspace({ workspace, removeImage }) {
   const { WSname } = useParams();
+
   const [deletingImage, setDeletingImage] = useState(null);
 
-  const rows = Array.isArray(workspace?.images) ? workspace.images : [];
+  const rows = Array.isArray(workspace?.images)
+    ? workspace.images
+    : [];
+
+  // ---------------------------------------------
+  // IMAGE URL
+  // ---------------------------------------------
+
+  const getImageUrl = (imageName) => {
+    return `${API_URL}/load/${encodeURIComponent(imageName)}`;
+  };
+
+  // ---------------------------------------------
+  // DELETE IMAGE
+  // ---------------------------------------------
 
   const handleDelete = async (row) => {
     const imageName = row?.name;
+
     if (!imageName || deletingImage) return;
 
     const confirmed = window.confirm(
@@ -35,32 +60,53 @@ export default function TableWorkspace({ workspace, removeImage }) {
       setDeletingImage(imageName);
 
       const response = await axios.delete(
-        `http://localhost:4000/pic/delPic/${encodeURIComponent(
+        `${API_URL}/pic/delPic/${encodeURIComponent(
           WSname
         )}/${encodeURIComponent(imageName)}`,
-        { withCredentials: true }
+        {
+          withCredentials: true,
+        }
       );
 
       if (response.data?.success === true) {
         removeImage(imageName);
         toast.success("Image deleted successfully.");
       } else {
-        toast.error(response.data?.message || "Unable to delete image.");
+        toast.error(
+          response.data?.message || "Unable to delete image."
+        );
       }
     } catch (error) {
       console.error("Image deletion failed:", error);
-      toast.error(
-        error.response?.data?.message || "Something went wrong. Try again."
-      );
+
+      if (error.response?.status === 401) {
+        toast.error("Your session expired. Please login again.");
+      } else {
+        toast.error(
+          error.response?.data?.message ||
+            "Something went wrong. Try again."
+        );
+      }
     } finally {
       setDeletingImage(null);
     }
   };
 
+  // ---------------------------------------------
+  // DATE FORMATTING
+  // ---------------------------------------------
+
   const formatDate = (date) => {
-    if (!date || !moment(date).isValid()) return "Date unavailable";
+    if (!date || !moment(date).isValid()) {
+      return "Date unavailable";
+    }
+
     return moment(date).format("DD MMM YYYY");
   };
+
+  // ---------------------------------------------
+  // RENDER
+  // ---------------------------------------------
 
   return (
     <div className="workspace-images-table">
@@ -79,12 +125,15 @@ export default function TableWorkspace({ workspace, removeImage }) {
               <TableCell className="workspace-table-action-heading">
                 ACTION
               </TableCell>
+
               <TableCell className="workspace-table-heading">
                 IMAGE
               </TableCell>
+
               <TableCell className="workspace-table-heading workspace-size-column">
                 FILE SIZE
               </TableCell>
+
               <TableCell className="workspace-table-heading workspace-date-column">
                 UPLOADED DATE
               </TableCell>
@@ -94,8 +143,11 @@ export default function TableWorkspace({ workspace, removeImage }) {
           <TableBody>
             {rows.length > 0 ? (
               rows.map((row, index) => {
-                const imageName = row?.name || `Image ${index + 1}`;
-                const isDeleting = deletingImage === imageName;
+                const imageName =
+                  row?.name || `Image ${index + 1}`;
+
+                const isDeleting =
+                  deletingImage === imageName;
 
                 return (
                   <TableRow
@@ -126,13 +178,11 @@ export default function TableWorkspace({ workspace, removeImage }) {
                         </span>
 
                         <a
-                          href={`http://localhost:4000/load/${encodeURIComponent(
-                            imageName
-                          )}`}
+                          href={getImageUrl(imageName)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="workspace-image-link"
-                          title={imageName}
+                          title={`Open ${imageName}`}
                         >
                           {imageName}
                         </a>
@@ -140,7 +190,8 @@ export default function TableWorkspace({ workspace, removeImage }) {
                     </TableCell>
 
                     <TableCell className="workspace-table-data workspace-size-column">
-                      {row?.size !== undefined && row?.size !== null
+                      {row?.size !== undefined &&
+                      row?.size !== null
                         ? `${row.size} MB`
                         : "—"}
                     </TableCell>
@@ -155,12 +206,17 @@ export default function TableWorkspace({ workspace, removeImage }) {
               })
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="workspace-empty-cell">
+                <TableCell
+                  colSpan={4}
+                  className="workspace-empty-cell"
+                >
                   <div className="workspace-empty-state">
                     <span className="workspace-empty-icon">
                       <InsertDriveFileOutlinedIcon />
                     </span>
+
                     <p>No images uploaded yet</p>
+
                     <span>
                       Images uploaded to this workspace will appear here.
                     </span>

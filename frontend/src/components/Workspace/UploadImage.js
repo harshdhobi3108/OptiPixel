@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+
+import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
@@ -10,16 +11,26 @@ import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 import "./UploadImage.css";
 import "react-toastify/dist/ReactToastify.css";
 
+const API_URL = "http://localhost:4000";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
 
 const UploadImage = ({ onClose, addImage }) => {
   const { WSname } = useParams();
+  const fileInputRef = useRef(null);
 
   const [selectedFile, setSelectedFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [error, setError] = useState("");
 
+  // Generate and clean up image preview.
   useEffect(() => {
     if (!selectedFile) {
       setPreview("");
@@ -32,31 +43,45 @@ const UploadImage = ({ onClose, addImage }) => {
     return () => URL.revokeObjectURL(objectUrl);
   }, [selectedFile]);
 
+  // Close modal using Escape key.
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape" && !isUploading) onClose();
+      if (event.key === "Escape" && !isUploading) {
+        onClose();
+      }
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [isUploading, onClose]);
 
+  // Validate and select image.
   const handleFileChange = (event) => {
     const file = event.target.files?.[0];
 
     setError("");
     setSelectedFile(null);
+    setUploadProgress(0);
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image file.");
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setError("Please select a JPG, JPEG, PNG or WEBP image.");
       event.target.value = "";
       return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      setError("Image size must be less than 10 MB.");
+      setError("Image size must be 10 MB or less.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size === 0) {
+      setError("This image file is empty. Please select another image.");
       event.target.value = "";
       return;
     }
@@ -64,6 +89,61 @@ const UploadImage = ({ onClose, addImage }) => {
     setSelectedFile(file);
   };
 
+  // Remove selected image.
+  const handleRemoveFile = () => {
+    if (isUploading) return;
+
+    setSelectedFile(null);
+    setError("");
+    setUploadProgress(0);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  // Handle upload errors.
+  const getUploadErrorMessage = (uploadError) => {
+    const statusCode = uploadError.response?.status;
+
+    if (uploadError.code === "ECONNABORTED") {
+      return "Upload timed out. Please check your connection and try again.";
+    }
+
+    if (!uploadError.response) {
+      return "Unable to connect to the server. Please check whether your backend is running.";
+    }
+
+    if (statusCode === 400) {
+      return (
+        uploadError.response?.data?.message ||
+        "Invalid image or workspace information."
+      );
+    }
+
+    if (statusCode === 401 || statusCode === 403) {
+      return "Your session may have expired. Please log in again.";
+    }
+
+    if (statusCode === 413) {
+      return "The image is too large. Please select a smaller image.";
+    }
+
+    if (statusCode >= 500) {
+      return (
+        uploadError.response?.data?.message ||
+        "Server or cloud storage error. Please try again later."
+      );
+    }
+
+    return (
+      uploadError.response?.data?.message ||
+      uploadError.message ||
+      "Something went wrong while uploading. Please try again."
+    );
+  };
+
+  // Upload image to backend and S3.
   const handleUpload = async (event) => {
     event.preventDefault();
 
@@ -72,41 +152,76 @@ const UploadImage = ({ onClose, addImage }) => {
       return;
     }
 
+    if (!WSname) {
+      setError(
+        "Workspace information is missing. Please reopen this workspace."
+      );
+      return;
+    }
+
     if (isUploading) return;
 
     const formData = new FormData();
+
     formData.append("image", selectedFile);
     formData.append("WSname", WSname);
 
     try {
       setIsUploading(true);
       setError("");
+      setUploadProgress(0);
 
       const response = await axios.post(
-        "http://localhost:4000/pic/addPic",
+        `${API_URL}/pic/addPic`,
         formData,
-        { withCredentials: true }
+        {
+          withCredentials: true,
+          timeout: 120000,
+
+          onUploadProgress: (progressEvent) => {
+            if (progressEvent.total) {
+              const percentage = Math.round(
+                (progressEvent.loaded * 100) / progressEvent.total
+              );
+
+              // Reserve 100% for confirmed backend success.
+              setUploadProgress(Math.min(percentage, 99));
+            }
+          },
+        }
       );
 
-      if (response.data.success === true) {
-        const newImage = {
-          name: selectedFile.name,
-          size: (selectedFile.size / (1024 * 1024)).toFixed(2),
-          uploadedAt: new Date().toISOString(),
-        };
-
-        addImage(newImage);
-        toast.success("Image uploaded successfully!");
-        onClose();
-      } else {
-        setError(response.data.message || "Unable to upload this image.");
+      if (response.data?.success !== true) {
+        throw new Error(
+          response.data?.message || "Unable to upload this image."
+        );
       }
+
+      const newImage = response.data?.data?.image;
+
+      if (!newImage?.name) {
+        throw new Error(
+          "The server received the upload but did not return image details. Please refresh your workspace before trying again."
+        );
+      }
+
+      // Backend confirmed successful upload.
+      setUploadProgress(100);
+
+      // Update workspace image list.
+      addImage(newImage);
+
+      toast.success("Image uploaded successfully!");
+
+      onClose();
     } catch (uploadError) {
-      console.error("Image upload failed:", uploadError);
-      setError(
-        uploadError.response?.data?.message ||
-          "Something went wrong while uploading. Please try again."
+      console.error(
+        "Image upload failed:",
+        uploadError.response?.data || uploadError
       );
+
+      setError(getUploadErrorMessage(uploadError));
+      setUploadProgress(0);
     } finally {
       setIsUploading(false);
     }
@@ -137,7 +252,9 @@ const UploadImage = ({ onClose, addImage }) => {
 
               <h2 id="upload-image-title">Bring it in.</h2>
 
-              <p>Choose an image to add to this creative workspace.</p>
+              <p>
+                Choose an image to add to this creative workspace.
+              </p>
             </div>
 
             <button
@@ -153,7 +270,10 @@ const UploadImage = ({ onClose, addImage }) => {
 
           <form onSubmit={handleUpload}>
             <div className="upload-image-body">
-              <label htmlFor="workspace-image" className="upload-image-label">
+              <label
+                htmlFor="workspace-image"
+                className="upload-image-label"
+              >
                 SELECT YOUR IMAGE
               </label>
 
@@ -165,25 +285,37 @@ const UploadImage = ({ onClose, addImage }) => {
               >
                 {preview ? (
                   <div className="upload-image-preview">
-                    <img src={preview} alt="Selected file preview" />
-                    <span className="upload-image-change">Change image</span>
+                    <img
+                      src={preview}
+                      alt="Selected file preview"
+                    />
+
+                    <span className="upload-image-change">
+                      Change image
+                    </span>
                   </div>
                 ) : (
                   <div className="upload-image-placeholder">
                     <div className="upload-image-icon">
                       <CloudUploadOutlinedIcon />
                     </div>
-                    <strong>Drop your image into the story.</strong>
+
+                    <strong>
+                      Drop your image into the story.
+                    </strong>
+
                     <span>Or click to browse files</span>
+
                     <small>PNG · JPG · JPEG · WEBP</small>
                   </div>
                 )}
               </label>
 
               <input
+                ref={fileInputRef}
                 id="workspace-image"
                 type="file"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/webp"
                 onChange={handleFileChange}
                 disabled={isUploading}
                 className="upload-image-input"
@@ -196,7 +328,10 @@ const UploadImage = ({ onClose, addImage }) => {
                   </div>
 
                   <div className="upload-image-file-details">
-                    <strong>{selectedFile.name}</strong>
+                    <strong title={selectedFile.name}>
+                      {selectedFile.name}
+                    </strong>
+
                     <span>
                       {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
                     </span>
@@ -205,11 +340,52 @@ const UploadImage = ({ onClose, addImage }) => {
                   <button
                     type="button"
                     className="upload-image-remove"
-                    onClick={() => setSelectedFile(null)}
+                    onClick={handleRemoveFile}
                     disabled={isUploading}
                   >
                     Remove
                   </button>
+                </div>
+              )}
+
+              {isUploading && (
+                <div
+                  className="upload-progress-section"
+                  aria-live="polite"
+                >
+                  <div className="upload-progress-heading">
+                    <span>
+                      Uploading your image...
+                    </span>
+
+                    <strong>{uploadProgress}%</strong>
+                  </div>
+
+                  <div
+                    className="upload-progress-track"
+                    role="progressbar"
+                    aria-label="Image upload progress"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={uploadProgress}
+                  >
+                    <div
+                      className="upload-progress-fill"
+                      style={{
+                        width: `${uploadProgress}%`,
+                        height: "100%",
+                        backgroundColor: "#D97757",
+                        borderRadius: "inherit",
+                        transition: "width 200ms ease",
+                      }}
+                    />
+                  </div>
+
+                  <small>
+                    {uploadProgress >= 99
+                      ? "Finishing upload and saving to cloud storage..."
+                      : "Please keep this window open until the upload finishes."}
+                  </small>
                 </div>
               )}
 
@@ -218,7 +394,10 @@ const UploadImage = ({ onClose, addImage }) => {
               </p>
 
               {error && (
-                <div className="upload-image-error" role="alert">
+                <div
+                  className="upload-image-error"
+                  role="alert"
+                >
                   {error}
                 </div>
               )}
@@ -240,6 +419,7 @@ const UploadImage = ({ onClose, addImage }) => {
                 disabled={!selectedFile || isUploading}
               >
                 {isUploading ? "Uploading..." : "Upload image"}
+
                 {!isUploading && <CloudUploadOutlinedIcon />}
               </button>
             </footer>

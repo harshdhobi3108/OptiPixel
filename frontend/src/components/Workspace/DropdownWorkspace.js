@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import axios from "axios";
 
@@ -17,10 +18,11 @@ const DropdownWorkspace = ({
 
   const handleDelete = async () => {
     const workspaceName = workspaceDetails?.name;
+
     if (!workspaceName || isDeleting) return;
 
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${workspaceName}"?`
+      `Are you sure you want to permanently delete "${workspaceName}" and all its images?`
     );
 
     if (!confirmed) return;
@@ -28,19 +30,24 @@ const DropdownWorkspace = ({
     try {
       setIsDeleting(true);
 
-      const response = await axios.get(
+      const response = await axios.delete(
         `http://localhost:4000/pic/deleteWS/${encodeURIComponent(
           workspaceName
         )}`,
-        { withCredentials: true }
+        {
+          withCredentials: true,
+        }
       );
 
       if (
-        response.data?.message === "WorskSpace deleted" ||
-        response.data?.success === true
+        response.data?.success === true ||
+        response.data?.message === "WorskSpace deleted"
       ) {
         removeWorkspace(workspaceName);
-        window.alert("Workspace deleted successfully.");
+
+        window.alert(
+          "Workspace and its images have been deleted successfully."
+        );
       } else {
         window.alert(
           response.data?.message || "Unable to delete workspace."
@@ -48,10 +55,25 @@ const DropdownWorkspace = ({
       }
     } catch (error) {
       console.error("Workspace deletion failed:", error);
-      window.alert(
+
+      const statusCode = error.response?.status;
+
+      let errorMessage =
         error.response?.data?.message ||
-          "Something went wrong. Please try again."
-      );
+        "Something went wrong while deleting the workspace.";
+
+      if (statusCode === 502) {
+        errorMessage =
+          "Workspace images could not be deleted from storage. Your workspace has been kept. Please try again.";
+      } else if (statusCode === 401 || statusCode === 403) {
+        errorMessage =
+          "You are not authorized to delete this workspace. Please log in again.";
+      } else if (!error.response) {
+        errorMessage =
+          "Unable to connect to the server. Please check whether the backend is running.";
+      }
+
+      window.alert(errorMessage);
     } finally {
       setIsDeleting(false);
     }
@@ -84,6 +106,7 @@ const DropdownWorkspace = ({
             <span className="workspace-action-icon">
               <DeleteOutlineRoundedIcon />
             </span>
+
             {isDeleting ? "Deleting..." : "Delete workspace"}
           </button>
         </li>
@@ -94,7 +117,9 @@ const DropdownWorkspace = ({
           className="popup-modal"
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setShowEdit(false);
+            if (event.target === event.currentTarget) {
+              setShowEdit(false);
+            }
           }}
         >
           <div className="popup-form-container">

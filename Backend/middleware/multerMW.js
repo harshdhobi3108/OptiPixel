@@ -1,13 +1,79 @@
-//config multer
-const multer = require('multer')
+
+const multer = require("multer");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+
+// ---------------------------------------------
+// UPLOAD DIRECTORY
+// ---------------------------------------------
+
+const uploadDirectory = path.resolve(__dirname, "../uploads");
+
+if (!fs.existsSync(uploadDirectory)) {
+  fs.mkdirSync(uploadDirectory, { recursive: true });
+}
+
+// ---------------------------------------------
+// ALLOWED IMAGE TYPES
+// ---------------------------------------------
+
+const allowedMimeTypes = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
+
+// ---------------------------------------------
+// STORAGE CONFIGURATION
+// ---------------------------------------------
+
 const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        // Set the destination directory for uploads (e.g., 'uploads/')
-        cb(null, './uploads');
-    },
-    filename: (req, file, cb) => {  
-        // Use the original filename provided by the user
-        cb(null, file.originalname);
+  destination: (req, file, cb) => {
+    cb(null, uploadDirectory);
+  },
+
+  filename: (req, file, cb) => {
+    const extension = allowedMimeTypes[file.mimetype];
+
+    if (!extension) {
+      return cb(new Error("Unsupported image format."));
     }
+
+    const uniqueName = `${crypto.randomUUID()}${extension}`;
+
+    cb(null, uniqueName);
+  },
 });
-module.exports = multer({ storage });
+
+// ---------------------------------------------
+// FILE VALIDATION
+// ---------------------------------------------
+
+const fileFilter = (req, file, cb) => {
+  if (!allowedMimeTypes[file.mimetype]) {
+    return cb(
+      new Error("Only JPG, JPEG, PNG and WebP images are allowed.")
+    );
+  }
+
+  cb(null, true);
+};
+
+// ---------------------------------------------
+// MULTER CONFIGURATION
+// ---------------------------------------------
+
+const upload = multer({
+  storage,
+  fileFilter,
+
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10 MB
+    files: 1,
+    fields: 10,
+    parts: 11,
+  },
+});
+
+module.exports = upload;
