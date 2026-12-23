@@ -5,6 +5,7 @@ import axios from "axios";
 import {
   ArrowRight,
   ArrowUpRight,
+  ArrowLeft,
   Eye,
   EyeOff,
   LoaderCircle,
@@ -13,13 +14,17 @@ import {
   Sparkles,
   Layers3,
   Image,
+  Home,
 } from "lucide-react";
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 
 import { AuthContext } from "../../context/AuthContext";
 import "./Starter.css";
 
-const API_URL = "http://localhost:4000";
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:4000"
+).replace(/\/$/, "");
+
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 
 const LoginForm = () => {
@@ -69,7 +74,7 @@ const LoginForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (loading || !validateForm()) return;
+    if (loading || googleLoading || !validateForm()) return;
 
     try {
       setLoading(true);
@@ -140,27 +145,38 @@ const LoginForm = () => {
     }
   };
 
+  const Brand = () => (
+    <button
+      type="button"
+      className="auth-brand auth-brand-link"
+      onClick={() => navigate("/")}
+      aria-label="OptiPixel home"
+    >
+      <div className="auth-brand-symbol">
+        <span>O</span>
+      </div>
+
+      <div className="auth-brand-copy">
+        <strong>
+          Opti<span>Pixel</span>
+        </strong>
+        <small>CREATE · ORGANIZE · INSPIRE</small>
+      </div>
+    </button>
+  );
+
   return (
     <main className="auth-page auth-login-page">
       <div className="auth-background-glow auth-glow-one" />
       <div className="auth-background-glow auth-glow-two" />
+      <div className="auth-background-ring" />
 
       <div className="auth-shell">
-        {/* LEFT CREATIVE PANEL */}
         <section className="auth-visual">
           <div className="auth-visual-grid" />
 
-          <header className="auth-brand">
-            <div className="auth-brand-symbol">
-              <span>O</span>
-            </div>
-
-            <div className="auth-brand-copy">
-              <strong>
-                Opti<span>Pixel</span>
-              </strong>
-              <small>CREATE · ORGANIZE · INSPIRE</small>
-            </div>
+          <header className="auth-brand-header">
+            <Brand />
           </header>
 
           <div className="auth-visual-main">
@@ -221,10 +237,16 @@ const LoginForm = () => {
           </div>
         </section>
 
-        {/* RIGHT LOGIN PANEL */}
         <section className="auth-form-panel">
           <div className="auth-topline">
-            <span>OPTIPIXEL / ACCOUNT</span>
+            <button
+              type="button"
+              className="auth-home-link"
+              onClick={() => navigate("/")}
+            >
+              <Home size={14} />
+              <span>BACK TO HOME</span>
+            </button>
 
             <div className="auth-top-switch">
               New here?
@@ -235,16 +257,7 @@ const LoginForm = () => {
           </div>
 
           <div className="auth-mobile-brand">
-            <div className="auth-brand-symbol">
-              <span>O</span>
-            </div>
-
-            <div className="auth-brand-copy">
-              <strong>
-                Opti<span>Pixel</span>
-              </strong>
-              <small>CREATE · ORGANIZE · INSPIRE</small>
-            </div>
+            <Brand />
           </div>
 
           <div className="auth-form-wrap">
@@ -342,7 +355,7 @@ const LoginForm = () => {
                 ) : (
                   <>
                     <span>Sign in to your account</span>
-                    <ArrowRight size={19} />
+                    <ArrowRight size={19} className="auth-submit-arrow" />
                   </>
                 )}
               </button>

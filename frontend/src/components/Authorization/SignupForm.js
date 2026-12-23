@@ -5,7 +5,6 @@ import axios from "axios";
 import {
   ArrowRight,
   ArrowUpRight,
-  AtSign,
   Eye,
   EyeOff,
   LoaderCircle,
@@ -15,12 +14,17 @@ import {
   Sparkles,
   Layers3,
   Image,
+  AtSign,
+  Home,
 } from "lucide-react";
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 
 import "./Starter.css";
 
-const API_URL = "http://localhost:4000";
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:4000"
+).replace(/\/$/, "");
+
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 
 const SignupForm = () => {
@@ -96,7 +100,7 @@ const SignupForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (loading || !validateForm()) return;
+    if (loading || googleLoading || !validateForm()) return;
 
     try {
       setLoading(true);
@@ -173,27 +177,38 @@ const SignupForm = () => {
     }
   };
 
+  const Brand = () => (
+    <button
+      type="button"
+      className="auth-brand auth-brand-link"
+      onClick={() => navigate("/")}
+      aria-label="OptiPixel home"
+    >
+      <div className="auth-brand-symbol">
+        <span>O</span>
+      </div>
+
+      <div className="auth-brand-copy">
+        <strong>
+          Opti<span>Pixel</span>
+        </strong>
+        <small>CREATE · ORGANIZE · INSPIRE</small>
+      </div>
+    </button>
+  );
+
   return (
     <main className="auth-page auth-signup-page">
       <div className="auth-background-glow auth-glow-one" />
       <div className="auth-background-glow auth-glow-two" />
+      <div className="auth-background-ring" />
 
       <div className="auth-shell auth-shell-signup">
-        {/* LEFT CREATIVE PANEL */}
         <section className="auth-visual auth-visual-signup">
           <div className="auth-visual-grid" />
 
-          <header className="auth-brand">
-            <div className="auth-brand-symbol">
-              <span>O</span>
-            </div>
-
-            <div className="auth-brand-copy">
-              <strong>
-                Opti<span>Pixel</span>
-              </strong>
-              <small>CREATE · ORGANIZE · INSPIRE</small>
-            </div>
+          <header className="auth-brand-header">
+            <Brand />
           </header>
 
           <div className="auth-visual-main">
@@ -254,10 +269,16 @@ const SignupForm = () => {
           </div>
         </section>
 
-        {/* RIGHT SIGNUP PANEL */}
         <section className="auth-form-panel">
           <div className="auth-topline">
-            <span>OPTIPIXEL / GET STARTED</span>
+            <button
+              type="button"
+              className="auth-home-link"
+              onClick={() => navigate("/")}
+            >
+              <Home size={14} />
+              <span>BACK TO HOME</span>
+            </button>
 
             <div className="auth-top-switch">
               Already a member?
@@ -268,16 +289,7 @@ const SignupForm = () => {
           </div>
 
           <div className="auth-mobile-brand">
-            <div className="auth-brand-symbol">
-              <span>O</span>
-            </div>
-
-            <div className="auth-brand-copy">
-              <strong>
-                Opti<span>Pixel</span>
-              </strong>
-              <small>CREATE · ORGANIZE · INSPIRE</small>
-            </div>
+            <Brand />
           </div>
 
           <div className="auth-form-wrap auth-signup-wrap">
@@ -439,7 +451,7 @@ const SignupForm = () => {
                 ) : (
                   <>
                     <span>Create your account</span>
-                    <ArrowRight size={19} />
+                    <ArrowRight size={19} className="auth-submit-arrow" />
                   </>
                 )}
               </button>
@@ -482,10 +494,7 @@ const SignupForm = () => {
 
             <div className="auth-switch">
               Already have an account?
-              <button
-                type="button"
-                onClick={() => navigate("/login")}
-              >
+              <button type="button" onClick={() => navigate("/login")}>
                 Sign in <ArrowUpRight size={15} />
               </button>
             </div>

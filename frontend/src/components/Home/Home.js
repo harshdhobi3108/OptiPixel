@@ -1,43 +1,57 @@
-
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Image,
+  Image as ImageIcon,
   Layers3,
   FolderOpen,
   ShieldCheck,
   UploadCloud,
   Workflow,
   Menu,
+  X,
+  MoreHorizontal,
+  Search,
+  Grid2X2,
+  LayoutDashboard,
+  CheckCircle2,
+  Plus,
+  HardDrive,
 } from "lucide-react";
 
 import "./Home.css";
 
 function Home() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const closeMenu = () => setMenuOpen(false);
+
   const features = [
     {
       number: "01",
       icon: <FolderOpen />,
       title: "Organized workspaces",
       description:
-        "Keep your image collections structured with dedicated workspaces for different projects and workflows.",
+        "Create dedicated workspaces for different projects. Keep your visual collections structured and easy to find.",
+      tag: "STAY ORGANIZED",
     },
     {
       number: "02",
-      icon: <Image />,
-      title: "Centralized image management",
+      icon: <ImageIcon />,
+      title: "Centralized image library",
       description:
-        "Bring your visual assets together in one place and make them easier to access and manage.",
+        "Bring your image assets into one place. Browse, access and manage your collections without the clutter.",
+      tag: "ONE CENTRAL LIBRARY",
     },
     {
       number: "03",
       icon: <ShieldCheck />,
-      title: "Personal account access",
+      title: "Private account access",
       description:
-        "Access your workspace through your account and keep your personal workspace experience organized.",
+        "Access your personal workspace through your account, with image access protected by authentication.",
+      tag: "YOUR SPACE, YOURS",
     },
   ];
 
@@ -45,20 +59,40 @@ function Home() {
     <div className="op-home">
       {/* Navigation */}
       <header className="op-home-header">
-        <Link to="/" className="op-home-brand">
-          <span className="op-brand-symbol">
+        <Link to="/" className="op-home-brand" onClick={closeMenu}>
+          <span className="op-brand-symbol" aria-hidden="true">
             <span />
             <span />
             <span />
             <span />
           </span>
-          <span>opti<span>pixel</span></span>
+          <span className="op-brand-wordmark">
+            opti<span>pixel</span>
+          </span>
         </Link>
 
-        <nav className="op-home-nav">
-          <a href="#features">Features</a>
-          <a href="#workflow">How it works</a>
-          <a href="#about">About</a>
+        <nav
+          className={`op-home-nav ${menuOpen ? "op-nav-open" : ""}`}
+          aria-label="Main navigation"
+        >
+          <a href="#features" onClick={closeMenu}>
+            Features
+          </a>
+          <a href="#workflow" onClick={closeMenu}>
+            How it works
+          </a>
+          <a href="#about" onClick={closeMenu}>
+            About
+          </a>
+
+          <div className="op-mobile-nav-actions">
+            <Link to="/login" onClick={closeMenu}>
+              Log in
+            </Link>
+            <Link to="/signup" onClick={closeMenu}>
+              Get started <ArrowUpRight size={16} />
+            </Link>
+          </div>
         </nav>
 
         <div className="op-home-actions">
@@ -72,14 +106,12 @@ function Home() {
 
         <button
           className="op-mobile-menu"
-          aria-label="Open navigation"
-          onClick={() => {
-            document
-              .querySelector(".op-home-nav")
-              ?.classList.toggle("op-nav-open");
-          }}
+          type="button"
+          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((current) => !current)}
         >
-          <Menu size={22} />
+          {menuOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
       </header>
 
@@ -89,97 +121,202 @@ function Home() {
           <div className="op-hero-copy">
             <div className="op-eyebrow">
               <span className="op-eyebrow-dot" />
-              YOUR VISUAL WORKSPACE
+              A BETTER HOME FOR YOUR IMAGES
             </div>
 
             <h1>
-              Every image.
+              Your images.
               <br />
-              <span>One clear</span>
+              <span>In their</span>
               <br />
-              direction.
+              right place.
             </h1>
 
             <p className="op-hero-description">
-              A focused space to organize, manage, and access your visual
-              assets. Bring your image workflow together with OptiPixel.
+              Meet a more considered way to manage your visual assets.
+              Organize images, create workspaces and keep everything
+              within reach — all in one place.
             </p>
 
             <div className="op-hero-actions">
               <Link to="/signup" className="op-primary-button">
-                Start with OptiPixel <ArrowUpRight size={18} />
+                Create your workspace <ArrowUpRight size={18} />
               </Link>
+
               <a href="#features" className="op-text-button">
-                Explore the platform <ArrowDown size={16} />
+                Explore OptiPixel <ArrowDown size={16} />
               </a>
             </div>
 
             <div className="op-hero-note">
               <span className="op-note-line" />
-              <span>Designed for a more organized creative workflow.</span>
+              <span>Less clutter. More room for creativity.</span>
             </div>
           </div>
 
-          {/* Visual product composition */}
+          {/* Product preview */}
           <div className="op-hero-visual">
-            <div className="op-visual-topline">
-              <span>THE VISUAL WORKSPACE</span>
-              <span>OP — 001</span>
+            <div className="op-product-window">
+              <div className="op-window-topbar">
+                <div className="op-window-brand">
+                  <span className="op-window-brand-mark">O</span>
+                  <span>OptiPixel</span>
+                </div>
+
+                <div className="op-window-controls">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              </div>
+
+              <div className="op-product-layout">
+                <aside className="op-product-sidebar">
+                  <div className="op-sidebar-label">WORKSPACE</div>
+
+                  <div className="op-sidebar-item op-sidebar-active">
+                    <LayoutDashboard size={14} />
+                    <span>Overview</span>
+                  </div>
+
+                  <div className="op-sidebar-item">
+                    <FolderOpen size={14} />
+                    <span>My workspaces</span>
+                  </div>
+
+                  <div className="op-sidebar-item">
+                    <ImageIcon size={14} />
+                    <span>All images</span>
+                  </div>
+
+                  <div className="op-sidebar-divider" />
+
+                  <div className="op-sidebar-label">STORAGE</div>
+
+                  <div className="op-storage-mini">
+                    <HardDrive size={14} />
+                    <span>Cloud storage</span>
+                  </div>
+
+                  <div className="op-storage-track">
+                    <span />
+                  </div>
+                  <small>Workspace library</small>
+                </aside>
+
+                <div className="op-product-main">
+                  <div className="op-product-heading">
+                    <div>
+                      <span className="op-product-overline">YOUR LIBRARY</span>
+                      <h3>Image workspace</h3>
+                    </div>
+
+                    <button
+                      className="op-product-more"
+                      type="button"
+                      aria-label="More workspace options"
+                    >
+                      <MoreHorizontal size={18} />
+                    </button>
+                  </div>
+
+                  <div className="op-product-toolbar">
+                    <div className="op-product-search">
+                      <Search size={13} />
+                      <span>Find an image...</span>
+                    </div>
+
+                    <div className="op-product-view">
+                      <Grid2X2 size={14} />
+                    </div>
+                  </div>
+
+                  <div className="op-product-collection">
+                    <div className="op-collection-heading">
+                      <div>
+                        <span>RECENT COLLECTION</span>
+                        <strong>Selected visuals</strong>
+                      </div>
+                      <span className="op-collection-count">04 ASSETS</span>
+                    </div>
+
+                    <div className="op-preview-images">
+                      <div className="op-preview-image op-preview-one">
+                        <div className="op-preview-sun" />
+                        <div className="op-preview-hill" />
+                        <span>01</span>
+                      </div>
+
+                      <div className="op-preview-image op-preview-two">
+                        <div className="op-preview-arch" />
+                        <span>02</span>
+                      </div>
+
+                      <div className="op-preview-image op-preview-three">
+                        <div className="op-preview-leaf" />
+                        <span>03</span>
+                      </div>
+
+                      <div className="op-preview-image op-preview-four">
+                        <div className="op-preview-circle" />
+                        <span>04</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="op-product-bottom">
+                    <div className="op-product-status">
+                      <CheckCircle2 size={13} />
+                      <span>Workspace ready</span>
+                    </div>
+                    <span>OPTIPIXEL / LIBRARY</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="op-visual-canvas">
-              <div className="op-visual-orbit op-orbit-one" />
-              <div className="op-visual-orbit op-orbit-two" />
-
-              <div className="op-visual-image op-image-main">
-                <div className="op-image-sun" />
-                <div className="op-image-mountain op-mountain-back" />
-                <div className="op-image-mountain op-mountain-front" />
-                <div className="op-image-caption">
-                  <span>01 / COLLECTION</span>
-                  <strong>Visual archive</strong>
-                </div>
-              </div>
-
-              <div className="op-visual-image op-image-small">
-                <div className="op-small-shape" />
-                <span>02 / ASSETS</span>
-              </div>
-
-              <div className="op-floating-card op-floating-folder">
-                <div className="op-floating-icon">
-                  <FolderOpen size={19} />
-                </div>
-                <div>
-                  <strong>My workspace</strong>
-                  <span>Organized collection</span>
-                </div>
-                <ArrowUpRight size={15} />
-              </div>
-
-              <div className="op-floating-card op-floating-upload">
-                <UploadCloud size={19} />
-                <span>One place for your images</span>
-              </div>
+            <div className="op-preview-float op-preview-float-folder">
+              <span className="op-float-icon">
+                <FolderOpen size={17} />
+              </span>
+              <span>
+                <strong>My workspace</strong>
+                <small>Your images, organized</small>
+              </span>
+              <CheckCircle2 size={15} />
             </div>
 
-            <div className="op-visual-bottomline">
-              <span>ORGANIZE</span>
-              <span className="op-bottomline-center">COLLECT · ACCESS · MANAGE</span>
-              <span>OPTIX / 2026</span>
+            <div className="op-preview-float op-preview-float-upload">
+              <span className="op-upload-icon">
+                <UploadCloud size={17} />
+              </span>
+              <span>
+                <strong>Made for your workflow</strong>
+                <small>Upload · Organize · Access</small>
+              </span>
+            </div>
+
+            <div className="op-visual-caption">
+              <span>01 — YOUR VISUAL WORKSPACE</span>
+              <span>DESIGNED TO KEEP THINGS CLEAR</span>
             </div>
           </div>
 
-          <div className="op-hero-index">01 — 04</div>
+          <div className="op-hero-index">01 / 04</div>
         </section>
 
         {/* Intro strip */}
         <section className="op-intro-strip" id="about">
-          <span className="op-section-label">A BETTER WAY TO WORK</span>
+          <div className="op-intro-label">
+            <span className="op-section-label">A CLEARER WAY TO CREATE</span>
+            <span className="op-intro-line" />
+          </div>
+
           <p>
-            Your visual assets deserve more than scattered folders.
-            <span> Give your work a space of its own.</span>
+            Your visual assets deserve
+            <span> a space that works as beautifully as they do.</span>
           </p>
+
           <div className="op-intro-mark">OP.</div>
         </section>
 
@@ -187,16 +324,17 @@ function Home() {
         <section className="op-features-section" id="features">
           <div className="op-section-heading">
             <div>
-              <span className="op-section-label">01 / WHAT YOU GET</span>
+              <span className="op-section-label">01 / THE PLATFORM</span>
               <h2>
-                Less scattered.
+                Everything in place.
                 <br />
-                <em>More in control.</em>
+                <em>Nothing in the way.</em>
               </h2>
             </div>
+
             <p>
-              A straightforward workspace built around the way you manage
-              visual assets.
+              A focused image management experience built to make your
+              everyday creative workflow feel simpler and more organized.
             </p>
           </div>
 
@@ -204,15 +342,18 @@ function Home() {
             {features.map((feature) => (
               <article className="op-feature-card" key={feature.number}>
                 <div className="op-feature-card-top">
-                  <span>{feature.number}</span>
+                  <span className="op-feature-number">{feature.number}</span>
                   <div className="op-feature-icon">{feature.icon}</div>
                 </div>
-                <div>
+
+                <div className="op-feature-content">
+                  <span className="op-feature-tag">{feature.tag}</span>
                   <h3>{feature.title}</h3>
                   <p>{feature.description}</p>
                 </div>
+
                 <div className="op-feature-card-bottom">
-                  <span>OPTIX / FEATURE</span>
+                  <span>EXPLORE THE EXPERIENCE</span>
                   <ArrowUpRight size={17} />
                 </div>
               </article>
@@ -223,55 +364,74 @@ function Home() {
         {/* Workflow */}
         <section className="op-workflow-section" id="workflow">
           <div className="op-workflow-intro">
-            <span className="op-section-label">02 / THE WORKFLOW</span>
+            <span className="op-section-label">02 / HOW IT WORKS</span>
+
             <h2>
-              A simple flow.
+              A simpler flow.
               <br />
               <em>A clearer mind.</em>
             </h2>
+
             <p>
-              Get your visual workspace started without adding unnecessary
-              complexity to your process.
+              Get your visual workspace started in a few straightforward
+              steps. No unnecessary complexity — just a better way to keep
+              your images together.
             </p>
+
             <Link to="/signup" className="op-dark-button">
-              Create your workspace <ArrowUpRight size={17} />
+              Build your workspace <ArrowUpRight size={17} />
             </Link>
           </div>
 
           <div className="op-workflow-steps">
             <div className="op-workflow-step">
               <span className="op-step-number">01</span>
+
               <div className="op-step-icon">
                 <UploadCloud />
               </div>
-              <div>
-                <h3>Bring your assets together</h3>
-                <p>Start by bringing your visual files into your workflow.</p>
+
+              <div className="op-step-content">
+                <h3>Upload your images</h3>
+                <p>
+                  Bring your visual files into one convenient place.
+                </p>
               </div>
+
               <ArrowRight className="op-step-arrow" />
             </div>
 
             <div className="op-workflow-step">
               <span className="op-step-number">02</span>
+
               <div className="op-step-icon">
                 <Layers3 />
               </div>
-              <div>
+
+              <div className="op-step-content">
                 <h3>Organize your workspace</h3>
-                <p>Arrange your work into dedicated spaces and collections.</p>
+                <p>
+                  Create workspaces and keep your collections structured.
+                </p>
               </div>
+
               <ArrowRight className="op-step-arrow" />
             </div>
 
             <div className="op-workflow-step">
               <span className="op-step-number">03</span>
+
               <div className="op-step-icon">
                 <Workflow />
               </div>
-              <div>
+
+              <div className="op-step-content">
                 <h3>Access and manage</h3>
-                <p>Return to your workspace and manage your visual assets.</p>
+                <p>
+                  Find your images and manage your library when you need it.
+                </p>
               </div>
+
               <ArrowRight className="op-step-arrow" />
             </div>
           </div>
@@ -279,46 +439,74 @@ function Home() {
 
         {/* CTA */}
         <section className="op-final-cta">
-          <div className="op-cta-decoration">OP.</div>
-          <span className="op-section-label">03 / YOUR SPACE STARTS HERE</span>
+          <div className="op-cta-decoration" aria-hidden="true">
+            OP.
+          </div>
+
+          <div className="op-cta-orbit op-cta-orbit-one" />
+          <div className="op-cta-orbit op-cta-orbit-two" />
+
+          <span className="op-section-label">
+            03 / MAKE SPACE FOR BETTER WORK
+          </span>
+
           <h2>
-            Make room for
+            Give your images
             <br />
-            <em>better work.</em>
+            <em>a better home.</em>
           </h2>
+
           <p>
-            Bring your visual workflow into one organized space.
-            Start building with OptiPixel.
+            Bring your visual workflow together.
+            Start building your workspace with OptiPixel.
           </p>
+
           <Link to="/signup" className="op-cta-button">
             Get started with OptiPixel <ArrowUpRight size={18} />
           </Link>
+
+          <span className="op-cta-footnote">
+            YOUR VISUAL WORKSPACE STARTS HERE
+          </span>
         </section>
       </main>
 
       {/* Footer */}
       <footer className="op-home-footer">
-        <Link to="/" className="op-home-brand op-footer-brand">
-          <span className="op-brand-symbol">
-            <span />
-            <span />
-            <span />
-            <span />
-          </span>
-          <span>opti<span>pixel</span></span>
-        </Link>
+        <div className="op-footer-main">
+          <Link to="/" className="op-home-brand op-footer-brand">
+            <span className="op-brand-symbol" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+            </span>
+            <span className="op-brand-wordmark">
+              opti<span>pixel</span>
+            </span>
+          </Link>
 
-        <span className="op-footer-copy">
-          A clearer space for your visual workflow.
-        </span>
-
-        <div className="op-footer-links">
-          <Link to="/login">Log in</Link>
-          <Link to="/signup">Create account</Link>
-          <a href="#about">About</a>
+          <p>A clearer space for your visual workflow.</p>
         </div>
 
-        <span className="op-copyright">© 2026 OPTIPIXEL</span>
+        <div className="op-footer-links">
+          <a href="#features">Features</a>
+          <a href="#workflow">How it works</a>
+          <a href="#about">About</a>
+          <Link to="/login">Log in</Link>
+          <Link to="/signup">Create account</Link>
+        </div>
+
+        <div className="op-footer-bottom">
+          <span>© {new Date().getFullYear()} OPTIPIXEL</span>
+          <span>MADE FOR A CLEARER CREATIVE WORKFLOW</span>
+          <a href="#top" onClick={(event) => {
+            event.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}>
+            BACK TO TOP <ArrowUpRight size={13} />
+          </a>
+        </div>
       </footer>
     </div>
   );
