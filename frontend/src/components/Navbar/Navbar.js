@@ -1,3 +1,4 @@
+
 import React, { useContext, useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -65,6 +66,7 @@ const Navbar = () => {
     setIsMobileMenuOpen((previous) => !previous);
   };
 
+  // Detect mobile and tablet screen sizes.
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 768px)");
 
@@ -77,13 +79,23 @@ const Navbar = () => {
     };
 
     setIsMobile(mediaQuery.matches);
-    mediaQuery.addEventListener("change", handleResize);
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener("change", handleResize);
+    } else {
+      mediaQuery.addListener(handleResize);
+    }
 
     return () => {
-      mediaQuery.removeEventListener("change", handleResize);
+      if (mediaQuery.removeEventListener) {
+        mediaQuery.removeEventListener("change", handleResize);
+      } else {
+        mediaQuery.removeListener(handleResize);
+      }
     };
   }, []);
 
+  // Close drawer with Escape.
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -98,8 +110,9 @@ const Navbar = () => {
     };
   }, []);
 
+  // Prevent background scrolling while drawer is open.
   useEffect(() => {
-    if (!isMobileMenuOpen) return;
+    if (!isMobile || !isMobileMenuOpen) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -107,8 +120,9 @@ const Navbar = () => {
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [isMobileMenuOpen]);
+  }, [isMobile, isMobileMenuOpen]);
 
+  // Logout.
   const handleActualLogout = async () => {
     if (isLoggingOut) return;
 
@@ -189,7 +203,6 @@ const Navbar = () => {
         }`}
         aria-label="Main navigation"
         aria-hidden={isMobile && !isMobileMenuOpen}
-        inert={isMobile && !isMobileMenuOpen}
       >
         {/* BRAND */}
         <div className="op-sidebar-brand">

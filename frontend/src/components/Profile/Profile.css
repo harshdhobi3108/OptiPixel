@@ -2,6 +2,7 @@
 /* =========================================
    OPTIPIXEL — EDITORIAL PROFILE
    Dark Creative Studio / Orange Accent
+   Fully Responsive
 ========================================= */
 
 .op-profile-page {
@@ -16,8 +17,9 @@
   --profile-serif: Georgia, "Times New Roman", serif;
 
   width: 100%;
+  min-width: 0;
   min-height: 100%;
-  padding: 48px clamp(24px, 4vw, 64px) 35px;
+  padding: 48px clamp(20px, 4vw, 64px) 35px;
   overflow: hidden;
   color: var(--profile-text);
   background: var(--profile-bg);
@@ -53,6 +55,7 @@
 }
 
 .op-profile-heading-copy {
+  min-width: 0;
   position: relative;
   z-index: 2;
 }
@@ -60,6 +63,7 @@
 .op-profile-breadcrumb {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 9px;
   margin-bottom: 34px;
   color: var(--profile-dim);
@@ -86,6 +90,7 @@
 .op-profile-kicker-line {
   width: 25px;
   height: 1px;
+  flex-shrink: 0;
   background: var(--profile-accent);
 }
 
@@ -144,6 +149,7 @@
   color: #171411;
   font-size: 11px;
   font-weight: 750;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.25s ease, transform 0.25s ease,
     box-shadow 0.25s ease;
@@ -211,10 +217,6 @@
   gap: 24px;
 }
 
-/* -----------------------------------------
-   PROFILE CARD
------------------------------------------ */
-
 .op-profile-card {
   min-width: 0;
   overflow: hidden;
@@ -223,6 +225,10 @@
   background: var(--profile-surface);
   animation: op-profile-rise 0.65s ease both;
 }
+
+/* -----------------------------------------
+   PROFILE COVER
+----------------------------------------- */
 
 .op-profile-cover {
   height: 155px;
@@ -246,7 +252,10 @@
   position: absolute;
   inset: 0;
   opacity: 0.13;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.5) 0.6px, transparent 0.6px);
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.5) 0.6px,
+    transparent 0.6px
+  );
   background-size: 6px 6px;
   pointer-events: none;
 }
@@ -258,6 +267,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
 }
 
 .op-profile-cover-label {
@@ -273,6 +283,7 @@
 .op-profile-cover-dot {
   width: 6px;
   height: 6px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--profile-accent);
   box-shadow: 0 0 12px rgba(255, 138, 80, 0.7);
@@ -292,6 +303,7 @@
 }
 
 .op-profile-cover-bottom svg {
+  flex-shrink: 0;
   color: var(--profile-accent);
 }
 
@@ -335,7 +347,9 @@
   inset: 56px;
 }
 
-/* Identity */
+/* -----------------------------------------
+   IDENTITY
+----------------------------------------- */
 
 .op-profile-identity {
   min-width: 0;
@@ -390,6 +404,7 @@
 }
 
 .op-profile-name-row h2 {
+  min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--profile-text);
@@ -408,11 +423,12 @@
   margin-top: 6px;
   color: var(--profile-muted);
   font-size: 10px;
+  line-height: 1.5;
 }
 
 .op-profile-identity-edit {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -431,7 +447,9 @@
   color: var(--profile-accent);
 }
 
-/* Card section */
+/* -----------------------------------------
+   CARD INFORMATION
+----------------------------------------- */
 
 .op-profile-divider {
   height: 1px;
@@ -443,6 +461,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+  gap: 10px;
   padding: 0 22px;
 }
 
@@ -467,8 +486,6 @@
   font-size: 9px;
   letter-spacing: 1px;
 }
-
-/* Information */
 
 .op-profile-information {
   display: flex;
@@ -517,6 +534,7 @@
 
 .op-profile-information-text > strong {
   overflow-wrap: anywhere;
+  word-break: break-word;
   color: #e5e0d7;
   font-size: 11px;
   font-weight: 550;
@@ -531,12 +549,15 @@
 .op-profile-account-status span {
   width: 6px;
   height: 6px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: #79ae82;
   box-shadow: 0 0 9px rgba(121, 174, 130, 0.35);
 }
 
-/* Profile card footer */
+/* -----------------------------------------
+   PROFILE CARD FOOTER
+----------------------------------------- */
 
 .op-profile-card-footer {
   min-width: 0;
@@ -579,6 +600,7 @@
 }
 
 .op-profile-footer-mark {
+  flex-shrink: 0;
   color: rgba(255, 138, 80, 0.55);
   font-family: var(--profile-serif);
   font-size: 19px;
@@ -612,6 +634,10 @@
       transparent 35%
     ),
     var(--profile-surface);
+}
+
+.op-profile-overview-intro > div:first-child {
+  min-width: 0;
 }
 
 .op-profile-overview-intro h2 {
@@ -682,6 +708,7 @@
 }
 
 button.op-profile-stat-card {
+  font: inherit;
   cursor: pointer;
 }
 
@@ -715,6 +742,7 @@ button.op-profile-stat-card:hover::after,
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
 }
 
 .op-profile-stat-index {
@@ -725,6 +753,7 @@ button.op-profile-stat-card:hover::after,
 }
 
 .op-profile-stat-arrow {
+  flex-shrink: 0;
   color: var(--profile-accent);
   transition: transform 0.25s ease;
 }
@@ -743,6 +772,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 .op-profile-stat-icon {
   width: 37px;
   height: 37px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   margin-top: 16px;
@@ -756,10 +786,11 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
   z-index: 1;
   margin-top: 13px;
   color: var(--profile-text);
-  font-size: 37px;
+  font-size: clamp(27px, 3vw, 37px);
   font-weight: 650;
   letter-spacing: -2px;
   line-height: 1;
+  overflow-wrap: anywhere;
 }
 
 .op-profile-stat-number span {
@@ -782,6 +813,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
   margin-top: 4px;
   color: var(--profile-muted);
   font-size: 9px;
+  line-height: 1.5;
 }
 
 .op-profile-stat-bottom-line {
@@ -803,6 +835,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 ----------------------------------------- */
 
 .op-profile-workspace-panel {
+  min-width: 0;
   min-height: 205px;
   position: relative;
   display: flex;
@@ -871,7 +904,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 }
 
 .op-profile-workspace-link {
-  min-height: 39px;
+  min-height: 42px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -883,6 +916,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
   color: var(--profile-accent);
   font-size: 9px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.25s ease;
 }
@@ -932,8 +966,8 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 }
 
 .op-profile-note button {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -956,7 +990,8 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 .op-profile-page-footer {
   display: flex;
   justify-content: space-between;
-  gap: 15px;
+  flex-wrap: wrap;
+  gap: 12px;
   padding-top: 19px;
   margin-top: 27px;
   border-top: 1px solid var(--profile-border);
@@ -977,6 +1012,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 24px;
 }
@@ -989,6 +1025,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
   border: 0;
   background: rgba(0, 0, 0, 0.78);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   cursor: default;
   animation: op-profile-fade 0.2s ease both;
 }
@@ -996,6 +1033,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 .op-profile-modal-container {
   width: 100%;
   max-width: 490px;
+  min-width: 0;
   position: relative;
   z-index: 1;
   margin: auto;
@@ -1006,6 +1044,11 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 ----------------------------------------- */
 
 .op-profile-state {
+  --profile-bg: #111111;
+  --profile-text: #f4f0e8;
+  --profile-muted: #99968e;
+  --profile-accent: #ff8a50;
+
   width: 100%;
   min-height: 65vh;
   display: flex;
@@ -1074,9 +1117,10 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 }
 
 .op-profile-retry {
-  min-height: 40px;
+  min-height: 42px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 9px;
   padding: 0 16px;
   border: 1px solid var(--profile-accent);
@@ -1125,7 +1169,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 }
 
 /* -----------------------------------------
-   TABLET
+   LARGE TABLET / SMALL LAPTOP
 ----------------------------------------- */
 
 @media (max-width: 1100px) {
@@ -1175,22 +1219,30 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 }
 
 /* -----------------------------------------
-   SMALL TABLET
+   TABLET
 ----------------------------------------- */
 
 @media (max-width: 820px) {
+  .op-profile-page {
+    padding: 32px 25px;
+  }
+
+  .op-profile-heading {
+    min-height: 220px;
+  }
+
   .op-profile-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
   }
 
   .op-profile-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
   }
 
   .op-profile-overview {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    width: 100%;
   }
 
   .op-profile-workspace-panel {
@@ -1199,6 +1251,10 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 
   .op-profile-workspace-link {
     width: auto;
+  }
+
+  .op-profile-heading-decoration {
+    right: 5%;
   }
 }
 
@@ -1215,7 +1271,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
     min-height: auto;
     align-items: flex-start;
     flex-direction: column;
-    gap: 23px;
+    gap: 22px;
     padding-bottom: 25px;
     margin-bottom: 20px;
   }
@@ -1238,6 +1294,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
   }
 
   .op-profile-heading-decoration {
@@ -1248,7 +1305,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
   }
 
   .op-profile-edit-button {
-    min-height: 40px;
+    min-height: 42px;
   }
 
   .op-profile-layout {
@@ -1288,6 +1345,10 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 
   .op-profile-information {
     padding: 9px 17px 15px;
+  }
+
+  .op-profile-information-item {
+    gap: 10px;
   }
 
   .op-profile-card-footer {
@@ -1334,6 +1395,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
   }
 
   .op-profile-workspace-panel {
+    flex-wrap: wrap;
     gap: 13px;
     padding: 17px;
   }
@@ -1352,9 +1414,10 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
   }
 
   .op-profile-workspace-link {
-    min-height: 35px;
-    padding: 0 9px;
-    font-size: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 9px;
   }
 
   .op-profile-note {
@@ -1370,6 +1433,16 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
     font-size: 7px;
     letter-spacing: 0.8px;
   }
+
+  .op-profile-modal {
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .op-profile-modal-container {
+    max-width: 100%;
+    margin: auto 0;
+  }
 }
 
 /* -----------------------------------------
@@ -1378,12 +1451,16 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 
 @media (max-width: 390px) {
   .op-profile-page {
-    padding-right: 13px;
-    padding-left: 13px;
+    padding: 23px 13px 22px;
+  }
+
+  .op-profile-heading {
+    gap: 19px;
   }
 
   .op-profile-heading h1 {
     font-size: 42px;
+    letter-spacing: -2.5px;
   }
 
   .op-profile-heading-decoration {
@@ -1392,6 +1469,7 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
 
   .op-profile-identity {
     gap: 9px;
+    padding: 0 13px;
   }
 
   .op-profile-avatar {
@@ -1408,13 +1486,35 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
     font-size: 8px;
   }
 
+  .op-profile-divider {
+    margin-right: 13px;
+    margin-left: 13px;
+  }
+
+  .op-profile-section-heading {
+    padding: 0 13px;
+  }
+
+  .op-profile-information {
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
   .op-profile-stat-card {
     min-height: 180px;
     padding: 12px;
   }
 
+  .op-profile-stat-index {
+    font-size: 7px;
+  }
+
   .op-profile-stat-number {
     font-size: 29px;
+  }
+
+  .op-profile-stat-caption {
+    font-size: 7px;
   }
 
   .op-profile-workspace-panel {
@@ -1434,14 +1534,67 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
     width: 100%;
   }
 
+  .op-profile-note {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .op-profile-note-number {
+    padding-top: 3px;
+  }
+
   .op-profile-page-footer {
     flex-wrap: wrap;
+    gap: 8px;
+    font-size: 7px;
+  }
+
+  .op-profile-modal {
+    padding: 10px;
+  }
+}
+
+/* -----------------------------------------
+   EXTRA SMALL DEVICES
+----------------------------------------- */
+
+@media (max-width: 340px) {
+  .op-profile-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .op-profile-stat-card {
+    min-height: 175px;
+  }
+
+  .op-profile-overview-mark {
+    width: 45px;
+    height: 45px;
+  }
+
+  .op-profile-heading h1 {
+    font-size: 38px;
+  }
+
+  .op-profile-cover {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .op-profile-cover-label {
+    font-size: 8px;
   }
 }
 
 /* -----------------------------------------
    ACCESSIBILITY
 ----------------------------------------- */
+
+.op-profile-page button:focus-visible,
+.op-profile-modal button:focus-visible {
+  outline: 2px solid var(--profile-accent);
+  outline-offset: 3px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .op-profile-page *,

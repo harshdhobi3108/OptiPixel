@@ -1,6 +1,8 @@
+
 /* =========================================
    OPTIPIXEL — EDITORIAL CREATIVE DASHBOARD
-   Dark editorial / Warm orange / Expressive
+   Fully Responsive
+   Dark Editorial / Warm Orange / Expressive
 ========================================= */
 
 .dashboard-page {
@@ -32,6 +34,14 @@
   color: var(--dash-text);
 
   font-family: Inter, "Segoe UI", sans-serif;
+
+  overflow-x: clip;
+}
+
+.dashboard-page *,
+.dashboard-page *::before,
+.dashboard-page *::after {
+  box-sizing: border-box;
 }
 
 /* -----------------------------------------
@@ -67,6 +77,7 @@
 
   width: 26px;
   height: 26px;
+  flex-shrink: 0;
 
   border-radius: 7px;
 
@@ -92,8 +103,9 @@
   align-items: center;
   justify-content: center;
 
-  width: 35px;
-  height: 35px;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
 
   border: 1px solid var(--dash-border);
   border-radius: 9px;
@@ -102,6 +114,7 @@
   color: #aaa59d;
 
   cursor: pointer;
+
   transition:
     color 0.25s ease,
     border-color 0.25s ease,
@@ -146,6 +159,7 @@
   align-items: center;
 
   min-height: 290px;
+  min-width: 0;
 
   margin-top: 27px;
   padding: 38px clamp(25px, 4vw, 58px);
@@ -174,6 +188,7 @@
   z-index: -1;
   top: -150px;
   right: 13%;
+
   width: 380px;
   height: 380px;
 
@@ -209,6 +224,7 @@
 
   width: 58%;
   max-width: 560px;
+  min-width: 0;
 }
 
 .dashboard-greeting-label {
@@ -231,6 +247,8 @@
   font-weight: 500;
   line-height: 0.98;
   letter-spacing: -3.4px;
+
+  overflow-wrap: break-word;
 }
 
 .dashboard-welcome-copy h1 span {
@@ -253,6 +271,7 @@
   align-items: center;
   gap: 10px;
 
+  min-height: 35px;
   margin-top: 23px;
   padding: 0 0 6px;
 
@@ -302,11 +321,13 @@
 
   transform: translateY(-50%);
   pointer-events: none;
+
   animation: dashboard-art-enter 0.9s 0.15s ease both;
 }
 
 .dashboard-art-orbit {
   position: absolute;
+
   border: 1px solid rgba(255, 138, 80, 0.18);
   border-radius: 50%;
 }
@@ -314,6 +335,7 @@
 .dashboard-art-orbit-one {
   width: 90%;
   height: 52%;
+
   transform: rotate(-28deg);
   animation: dashboard-orbit-one 18s linear infinite;
 }
@@ -381,6 +403,7 @@
 .dashboard-art-spark-one {
   top: 22px;
   right: 42px;
+
   font-size: 19px;
   animation: dashboard-spark 3s ease-in-out infinite;
 }
@@ -388,8 +411,10 @@
 .dashboard-art-spark-two {
   left: 20px;
   bottom: 50px;
+
   color: #aaa097;
   font-size: 12px;
+
   animation: dashboard-spark 3s 1s ease-in-out infinite;
 }
 
@@ -451,12 +476,12 @@
 @keyframes dashboard-art-enter {
   from {
     opacity: 0;
-    transform: translate(20px, -50%);
+    transform: translateY(calc(-50% + 20px));
   }
 
   to {
     opacity: 1;
-    transform: translate(0, -50%);
+    transform: translateY(-50%);
   }
 }
 
@@ -482,6 +507,8 @@
   gap: 22px;
 
   min-height: 75px;
+  min-width: 0;
+
   padding: 0 4px;
 
   border-bottom: 1px solid rgba(255, 255, 255, 0.075);
@@ -496,6 +523,7 @@
 }
 
 .dashboard-overview-item > svg {
+  flex-shrink: 0;
   color: #969087;
   font-size: 18px;
 }
@@ -515,6 +543,8 @@
 .dashboard-overview-separator {
   width: 1px;
   height: 22px;
+  flex-shrink: 0;
+
   background: rgba(255, 255, 255, 0.13);
 }
 
@@ -525,8 +555,10 @@
 .dashboard-overview-action {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 
+  min-height: 38px;
   padding: 9px 13px;
 
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -539,7 +571,9 @@
   font-size: 10px;
   font-weight: 650;
 
+  white-space: nowrap;
   cursor: pointer;
+
   transition:
     border-color 0.25s ease,
     background 0.25s ease,
@@ -587,14 +621,18 @@
   color: #e5a09a;
 
   font-size: 11px;
+  line-height: 1.6;
 }
 
 .dashboard-error button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
 
+  min-height: 34px;
   flex-shrink: 0;
+
   padding: 6px 9px;
 
   border: 1px solid rgba(228, 119, 119, 0.25);
@@ -656,6 +694,7 @@
   margin: 0;
   color: #918b83;
   font-size: 11px;
+  line-height: 1.6;
 }
 
 .dashboard-gallery-view {
@@ -663,6 +702,7 @@
   align-items: center;
   gap: 8px;
 
+  min-height: 34px;
   padding: 0 0 5px;
 
   border: none;
@@ -677,6 +717,7 @@
 
   cursor: pointer;
   white-space: nowrap;
+
   transition: color 0.25s ease;
 }
 
@@ -771,6 +812,7 @@
   object-fit: cover;
 
   opacity: 0.91;
+
   transition:
     transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
     opacity 0.35s ease;
@@ -778,8 +820,10 @@
 
 .dashboard-gallery-item:hover {
   z-index: 2;
+
   border-color: rgba(255, 138, 80, 0.48);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+
   transform: translateY(-3px);
 }
 
@@ -851,8 +895,8 @@
   align-items: center;
   justify-content: center;
 
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
 
   border: 1px solid rgba(255, 255, 255, 0.24);
@@ -1000,8 +1044,10 @@
 .dashboard-gallery-empty > button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 
+  min-height: 40px;
   margin-top: 19px;
   padding: 10px 14px;
 
@@ -1016,6 +1062,7 @@
   font-weight: 650;
 
   cursor: pointer;
+
   transition:
     background 0.25s ease,
     border-color 0.25s ease,
@@ -1039,6 +1086,7 @@
 .dashboard-footer {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 9px;
 
   margin-top: auto;
@@ -1064,9 +1112,9 @@
   outline-offset: 3px;
 }
 
-/* -----------------------------------------
+/* =========================================
    LARGE DESKTOP
------------------------------------------ */
+========================================= */
 
 @media (min-width: 1440px) {
   .dashboard-page {
@@ -1087,9 +1135,9 @@
   }
 }
 
-/* -----------------------------------------
+/* =========================================
    STANDARD LAPTOP / SMALL DESKTOP
------------------------------------------ */
+========================================= */
 
 @media (max-width: 1200px) {
   .dashboard-page {
@@ -1112,9 +1160,9 @@
   }
 }
 
-/* -----------------------------------------
+/* =========================================
    TABLET LANDSCAPE
------------------------------------------ */
+========================================= */
 
 @media (max-width: 900px) {
   .dashboard-welcome {
@@ -1142,9 +1190,9 @@
   }
 }
 
-/* -----------------------------------------
+/* =========================================
    TABLET PORTRAIT
------------------------------------------ */
+========================================= */
 
 @media (max-width: 768px) {
   .dashboard-page {
@@ -1164,7 +1212,7 @@
   }
 
   .dashboard-welcome-copy h1 {
-    font-size: 44px;
+    font-size: clamp(36px, 6vw, 44px);
     letter-spacing: -2.6px;
   }
 
@@ -1178,9 +1226,14 @@
     bottom: -60px;
     top: auto;
 
+    width: 280px;
+    height: 240px;
+
     transform: scale(0.66);
     transform-origin: center;
+
     opacity: 0.35;
+    animation: none;
   }
 
   .dashboard-welcome-index {
@@ -1265,8 +1318,8 @@
   }
 
   .dashboard-gallery-open {
-    width: 25px;
-    height: 25px;
+    width: 28px;
+    height: 28px;
   }
 
   .dashboard-gallery-loading {
@@ -1279,18 +1332,23 @@
   }
 }
 
-/* -----------------------------------------
+/* =========================================
    MOBILE
------------------------------------------ */
+========================================= */
 
 @media (max-width: 480px) {
   .dashboard-page {
     padding: 18px 16px 22px;
   }
 
+  .dashboard-topbar {
+    padding-bottom: 13px;
+  }
+
   .dashboard-brand-context {
     gap: 8px;
     font-size: 9px;
+    letter-spacing: 1.3px;
   }
 
   .dashboard-brand-mark {
@@ -1300,29 +1358,41 @@
 
   .dashboard-context-current {
     font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .dashboard-icon-button {
+    width: 35px;
+    height: 35px;
   }
 
   .dashboard-welcome {
     min-height: 245px;
+    margin-top: 18px;
     padding: 25px 20px;
   }
 
   .dashboard-welcome-copy {
     width: 100%;
+    max-width: 100%;
   }
 
   .dashboard-welcome-copy h1 {
-    font-size: 40px;
+    font-size: clamp(34px, 9vw, 40px);
     letter-spacing: -2.4px;
+    line-height: 1.02;
   }
 
   .dashboard-welcome-copy p {
     max-width: 245px;
     font-size: 10px;
+    line-height: 1.75;
   }
 
   .dashboard-greeting-label {
+    margin-bottom: 13px;
     font-size: 8px;
+    letter-spacing: 1.8px;
   }
 
   .dashboard-create-link {
@@ -1333,19 +1403,55 @@
   .dashboard-welcome-art {
     right: -125px;
     bottom: -77px;
+
+    width: 280px;
+    height: 240px;
+
+    transform: scale(0.66);
+    transform-origin: center;
+
     opacity: 0.27;
+    animation: none;
+  }
+
+  .dashboard-welcome-index {
+    right: 12px;
+    bottom: 10px;
+    font-size: 7px;
   }
 
   .dashboard-overview-strip {
     gap: 11px;
+    padding: 15px 0;
   }
 
   .dashboard-overview-item {
     gap: 6px;
   }
 
+  .dashboard-overview-item > svg {
+    font-size: 15px;
+  }
+
+  .dashboard-overview-value {
+    font-size: 13px;
+  }
+
   .dashboard-overview-label {
     font-size: 8px;
+  }
+
+  .dashboard-overview-action {
+    min-height: 40px;
+    font-size: 10px;
+  }
+
+  .dashboard-gallery-section {
+    margin-top: 25px;
+  }
+
+  .dashboard-gallery-heading {
+    margin-bottom: 15px;
   }
 
   .dashboard-gallery-heading h2 {
@@ -1357,8 +1463,26 @@
   }
 
   .dashboard-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: 145px;
     gap: 8px;
+  }
+
+  .dashboard-gallery-overlay {
+    padding: 9px;
+  }
+
+  .dashboard-gallery-image-name {
+    font-size: 9px;
+  }
+
+  .dashboard-gallery-image-date {
+    font-size: 8px;
+  }
+
+  .dashboard-gallery-open {
+    width: 25px;
+    height: 25px;
   }
 
   .dashboard-gallery-empty {
@@ -1377,12 +1501,23 @@
   .dashboard-error {
     align-items: flex-start;
     flex-direction: column;
+    gap: 10px;
+  }
+
+  .dashboard-error button {
+    min-height: 36px;
+  }
+
+  .dashboard-footer {
+    padding-top: 25px;
+    font-size: 7px;
+    letter-spacing: 1.1px;
   }
 }
 
-/* -----------------------------------------
+/* =========================================
    SMALL MOBILE
------------------------------------------ */
+========================================= */
 
 @media (max-width: 380px) {
   .dashboard-page {
@@ -1391,12 +1526,18 @@
   }
 
   .dashboard-welcome {
+    min-height: 235px;
     padding: 23px 17px;
   }
 
   .dashboard-welcome-copy h1 {
     font-size: 36px;
     letter-spacing: -2px;
+  }
+
+  .dashboard-welcome-copy p {
+    max-width: 220px;
+    font-size: 9px;
   }
 
   .dashboard-overview-strip {
@@ -1425,14 +1566,46 @@
   }
 
   .dashboard-gallery-open {
-    width: 22px;
-    height: 22px;
+    width: 23px;
+    height: 23px;
+  }
+
+  .dashboard-gallery-heading h2 {
+    font-size: 20px;
   }
 }
 
-/* -----------------------------------------
+/* =========================================
+   VERY SMALL DEVICES
+========================================= */
+
+@media (max-width: 320px) {
+  .dashboard-page {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .dashboard-welcome {
+    padding: 21px 14px;
+  }
+
+  .dashboard-welcome-copy h1 {
+    font-size: 32px;
+  }
+
+  .dashboard-gallery-grid {
+    grid-auto-rows: 115px;
+    gap: 6px;
+  }
+
+  .dashboard-overview-strip {
+    gap: 7px;
+  }
+}
+
+/* =========================================
    REDUCED MOTION
------------------------------------------ */
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
   .dashboard-page *,

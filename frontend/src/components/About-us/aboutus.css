@@ -1,7 +1,8 @@
 
 /* =========================================================
    OPTIPIXEL — ABOUT
-   Editorial Creative Studio / Graphite / Orange / Cream
+   Responsive Editorial Creative Studio
+   Graphite / Orange / Cream
 ========================================================= */
 
 .op-about-page {
@@ -16,6 +17,7 @@
   --about-accent-soft: #e9a17c;
 
   width: 100%;
+  min-width: 0;
   min-height: 100%;
   overflow: hidden;
   background: var(--about-bg);
@@ -32,11 +34,17 @@
 .op-about-page button,
 .op-about-page a {
   font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.op-about-page button {
+  touch-action: manipulation;
 }
 
 .op-about-shell {
   width: 100%;
   max-width: 1600px;
+  min-width: 0;
   margin: 0 auto;
   padding: 34px 48px 24px;
 }
@@ -56,9 +64,9 @@
   min-height: 570px;
   position: relative;
   display: grid;
-  grid-template-columns: 1.08fr 0.92fr;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   align-items: center;
-  gap: 55px;
+  gap: clamp(28px, 4vw, 55px);
   padding: 65px 62px 88px;
   overflow: hidden;
   isolation: isolate;
@@ -73,32 +81,35 @@
     linear-gradient(125deg, #20201d 0%, #171715 58%, #191916 100%);
 }
 
-.op-about-hero::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 520px;
-  height: 520px;
-  top: -310px;
-  left: -160px;
-  border: 1px solid rgba(255, 255, 255, 0.055);
-  border-radius: 50%;
-}
-
+.op-about-hero::before,
 .op-about-hero::after {
   content: "";
   position: absolute;
   z-index: -1;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.op-about-hero::before {
+  width: 520px;
+  height: 520px;
+  top: -310px;
+  left: -160px;
+}
+
+.op-about-hero::after {
   width: 390px;
   height: 390px;
   top: -245px;
   left: -95px;
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  border-radius: 50%;
+  border-color: rgba(255, 255, 255, 0.04);
 }
 
 .op-about-hero-content {
+  width: 100%;
   max-width: 660px;
+  min-width: 0;
   position: relative;
   z-index: 2;
   animation: aboutFadeUp 0.8s ease both;
@@ -129,7 +140,7 @@
   margin: 0;
   color: var(--about-text);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(48px, 5.2vw, 76px);
+  font-size: clamp(43px, 5.2vw, 76px);
   font-weight: 400;
   letter-spacing: -3.8px;
   line-height: 0.99;
@@ -187,6 +198,7 @@
 
 .op-about-primary-button svg,
 .op-about-cta-button svg {
+  flex-shrink: 0;
   transition: transform 0.25s ease;
 }
 
@@ -196,6 +208,7 @@
 }
 
 .op-about-text-link {
+  min-height: 42px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -211,6 +224,7 @@
 }
 
 .op-about-text-link svg {
+  flex-shrink: 0;
   transition: transform 0.25s ease;
 }
 
@@ -221,6 +235,7 @@
 /* Hero visual */
 
 .op-about-hero-visual {
+  width: 100%;
   min-width: 0;
   position: relative;
   z-index: 2;
@@ -229,6 +244,7 @@
   border-radius: 3px;
   background: rgba(244, 240, 232, 0.035);
   backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   animation: aboutFadeUp 0.9s 0.12s ease both;
   transition: border-color 0.3s ease;
 }
@@ -242,6 +258,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -263,6 +280,7 @@
 .op-about-visual-indicator span {
   width: 6px;
   height: 6px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: #a0b88d;
   box-shadow: 0 0 9px rgba(160, 184, 141, 0.4);
@@ -275,7 +293,7 @@
 }
 
 .op-about-visual-image {
-  height: 245px;
+  height: clamp(175px, 19vw, 245px);
   position: relative;
   overflow: hidden;
   background: #c8b49b;
@@ -357,6 +375,7 @@
   font-weight: 700;
   letter-spacing: 0.9px;
   backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .op-about-visual-info {
@@ -394,6 +413,7 @@
   margin-top: 5px;
   color: #77766e;
   font-size: 10px;
+  line-height: 1.5;
 }
 
 .op-about-visual-info > svg {
@@ -441,7 +461,8 @@
   left: 62px;
   display: flex;
   justify-content: space-between;
-  gap: 15px;
+  flex-wrap: wrap;
+  gap: 10px 15px;
   color: #77756e;
   font-size: 9px;
   font-weight: 700;
@@ -454,7 +475,7 @@
 
 .op-about-intro {
   display: grid;
-  grid-template-columns: 0.7fr 1.5fr;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.5fr);
   gap: 65px;
   padding: 120px 45px;
 }
@@ -469,8 +490,16 @@
 .op-about-short-line {
   width: 45px;
   height: 1px;
+  flex-shrink: 0;
   margin-top: 5px;
   background: var(--about-accent);
+}
+
+.op-about-intro-content,
+.op-about-section-heading,
+.op-about-process-heading,
+.op-about-values-heading {
+  min-width: 0;
 }
 
 .op-about-intro-content h2,
@@ -544,6 +573,7 @@
 }
 
 .op-about-feature-card {
+  min-width: 0;
   min-height: 255px;
   position: relative;
   display: flex;
@@ -589,6 +619,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
 }
 
 .op-about-feature-top > span {
@@ -602,6 +633,7 @@
   width: 43px;
   height: 43px;
   display: grid;
+  flex-shrink: 0;
   place-items: center;
   border: 1px solid rgba(255, 138, 80, 0.20);
   background: rgba(255, 138, 80, 0.07);
@@ -649,7 +681,7 @@
 
 .op-about-process {
   display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   gap: 75px;
   padding: 115px 45px;
 }
@@ -667,6 +699,7 @@
 }
 
 .op-about-process-steps {
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -689,6 +722,7 @@
   width: 39px;
   height: 39px;
   display: grid;
+  flex-shrink: 0;
   place-items: center;
   border: 1px solid rgba(255, 138, 80, 0.35);
   border-radius: 50%;
@@ -714,6 +748,7 @@
 }
 
 .op-about-step-content {
+  min-width: 0;
   padding: 5px 0 29px;
 }
 
@@ -757,6 +792,7 @@
 }
 
 .op-about-value {
+  min-width: 0;
   min-height: 205px;
   position: relative;
   padding: 23px 21px;
@@ -813,10 +849,10 @@
   min-height: 345px;
   position: relative;
   display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   align-items: center;
   gap: 35px;
-  padding: 55px 55px;
+  padding: 55px;
   overflow: hidden;
   border: 1px solid rgba(244, 240, 232, 0.08);
   background:
@@ -829,6 +865,7 @@
 }
 
 .op-about-mission-content {
+  min-width: 0;
   position: relative;
   z-index: 2;
   max-width: 590px;
@@ -864,6 +901,7 @@
 }
 
 .op-about-mission-side {
+  min-width: 0;
   min-height: 220px;
   position: relative;
   display: flex;
@@ -900,6 +938,8 @@
 }
 
 .op-about-mission-decoration svg {
+  max-width: 65%;
+  height: auto;
   animation: aboutRotate 35s linear infinite reverse;
 }
 
@@ -921,6 +961,7 @@
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.5px;
+  text-align: center;
 }
 
 /* =========================================================
@@ -947,6 +988,7 @@
 }
 
 .op-about-cta-content {
+  width: 100%;
   max-width: 570px;
   position: relative;
   z-index: 2;
@@ -1018,6 +1060,7 @@
   display: grid;
   place-items: center;
   color: var(--about-accent);
+  pointer-events: none;
   transform: translateY(-50%);
 }
 
@@ -1056,7 +1099,9 @@
 .op-about-bottom-note {
   display: flex;
   justify-content: space-between;
-  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
   padding: 24px 4px 9px;
   color: #77756e;
   font-size: 9px;
@@ -1069,63 +1114,17 @@
 }
 
 /* =========================================================
-   ANIMATIONS
+   FOCUS ACCESSIBILITY
 ========================================================= */
 
-@keyframes aboutFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes aboutPulse {
-  0%, 100% {
-    box-shadow: 0 0 0 5px rgba(255, 138, 80, 0.10);
-  }
-
-  50% {
-    box-shadow: 0 0 0 9px rgba(255, 138, 80, 0.025);
-  }
-}
-
-@keyframes aboutSun {
-  from {
-    transform: translateY(0);
-  }
-
-  to {
-    transform: translateY(10px);
-  }
-}
-
-@keyframes aboutFloat {
-  0%, 100% {
-    transform: translateY(0) rotate(-5deg);
-  }
-
-  50% {
-    transform: translateY(-9px) rotate(5deg);
-  }
-}
-
-@keyframes aboutRotate {
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
-  }
+.op-about-page button:focus-visible,
+.op-about-page a:focus-visible {
+  outline: 2px solid var(--about-accent);
+  outline-offset: 4px;
 }
 
 /* =========================================================
-   TABLET
+   LARGE TABLET / SMALL LAPTOP
 ========================================================= */
 
 @media (max-width: 1100px) {
@@ -1141,6 +1140,7 @@
 
   .op-about-hero h1 {
     font-size: clamp(43px, 5.4vw, 62px);
+    letter-spacing: -2.8px;
   }
 
   .op-about-intro,
@@ -1164,46 +1164,58 @@
   .op-about-feature-card {
     min-height: 225px;
   }
+
+  .op-about-mission {
+    padding: 45px 38px;
+  }
+
+  .op-about-cta {
+    padding-right: 45px;
+    padding-left: 45px;
+  }
 }
 
 /* =========================================================
-   MOBILE / TABLET
+   TABLET
 ========================================================= */
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .op-about-shell {
-    padding: 20px 17px;
+    padding: 23px 22px 20px;
   }
 
   .op-about-hero {
     grid-template-columns: 1fr;
     gap: 38px;
-    padding: 46px 32px 77px;
+    padding: 48px 42px 82px;
   }
 
   .op-about-hero-content {
-    max-width: 100%;
+    max-width: 680px;
   }
 
   .op-about-hero h1 {
-    font-size: clamp(44px, 8vw, 62px);
+    font-size: clamp(48px, 7vw, 68px);
+  }
+
+  .op-about-hero-description {
+    max-width: 560px;
   }
 
   .op-about-hero-visual {
     width: 100%;
-    max-width: 540px;
+    max-width: 580px;
     margin: 0 auto;
   }
 
-  .op-about-hero-bottom {
-    right: 32px;
-    left: 32px;
+  .op-about-visual-image {
+    height: 245px;
   }
 
   .op-about-intro {
     grid-template-columns: 1fr;
-    gap: 26px;
-    padding: 75px 10px;
+    gap: 28px;
+    padding: 85px 20px;
   }
 
   .op-about-intro-label {
@@ -1216,135 +1228,118 @@
     gap: 18px;
   }
 
-  .op-about-features {
-    padding: 65px 10px;
+  .op-about-section-heading > p {
+    max-width: 470px;
   }
 
   .op-about-process {
     grid-template-columns: 1fr;
     gap: 42px;
-    padding: 75px 10px;
+    padding: 85px 20px;
   }
 
-  .op-about-values {
-    padding: 65px 10px;
+  .op-about-process-heading > p {
+    max-width: 470px;
   }
 
   .op-about-mission {
-    grid-template-columns: 1fr;
-    padding: 42px 32px;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 0.55fr);
+    gap: 20px;
+    padding: 42px 30px;
   }
 
-  .op-about-mission-side {
-    min-height: 180px;
-  }
-
-  .op-about-cta {
-    padding: 48px 32px;
+  .op-about-mission-decoration {
+    width: 165px;
+    height: 165px;
   }
 
   .op-about-cta-decoration {
-    right: -105px;
-    opacity: 0.5;
+    right: -25px;
+    opacity: 0.55;
   }
 }
 
 /* =========================================================
-   SMALL MOBILE
+   MOBILE / SMALL TABLET
 ========================================================= */
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .op-about-shell {
-    padding: 13px 11px 16px;
+    padding: 17px 15px;
   }
 
   .op-about-hero {
-    gap: 31px;
-    padding: 37px 21px 69px;
-    border-radius: 2px;
+    gap: 32px;
+    padding: 40px 25px 77px;
   }
 
   .op-about-eyebrow {
-    margin-bottom: 23px;
+    margin-bottom: 24px;
     font-size: 9px;
     letter-spacing: 1.5px;
   }
 
   .op-about-hero h1 {
-    font-size: clamp(37px, 10vw, 47px);
-    letter-spacing: -2.3px;
+    font-size: clamp(40px, 8.5vw, 55px);
+    letter-spacing: -2.5px;
     line-height: 1.04;
   }
 
   .op-about-hero-description {
-    margin-top: 19px;
+    margin-top: 21px;
     font-size: 12px;
-    line-height: 1.85;
+    line-height: 1.9;
   }
 
   .op-about-hero-actions {
-    align-items: flex-start;
-    flex-direction: column;
     gap: 18px;
-    margin-top: 26px;
+    margin-top: 27px;
   }
 
   .op-about-primary-button {
-    min-height: 46px;
-  }
-
-  .op-about-hero-visual {
-    padding: 12px;
-  }
-
-  .op-about-visual-top {
-    font-size: 7px;
-  }
-
-  .op-about-visual-indicator {
-    font-size: 7px;
-  }
-
-  .op-about-visual-image {
-    height: 175px;
-  }
-
-  .op-about-art-sun {
-    width: 60px;
-    height: 60px;
-  }
-
-  .op-about-visual-info {
-    padding: 10px;
-  }
-
-  .op-about-visual-bottom {
-    font-size: 7px;
-    letter-spacing: 0.8px;
+    min-height: 47px;
   }
 
   .op-about-hero-bottom {
-    right: 21px;
-    bottom: 21px;
-    left: 21px;
-    font-size: 7px;
-    letter-spacing: 0.8px;
+    right: 25px;
+    left: 25px;
+    bottom: 23px;
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .op-about-hero-visual {
+    padding: 14px;
+  }
+
+  .op-about-visual-image {
+    height: 205px;
+  }
+
+  .op-about-visual-top {
+    font-size: 8px;
+  }
+
+  .op-about-visual-bottom {
+    font-size: 8px;
+    letter-spacing: 1px;
   }
 
   .op-about-intro {
-    padding: 55px 5px;
+    gap: 24px;
+    padding: 65px 8px;
   }
 
   .op-about-intro-content h2,
   .op-about-section-heading h2,
   .op-about-process-heading h2,
   .op-about-values-heading h2 {
-    font-size: 34px;
-    letter-spacing: -1.2px;
+    font-size: clamp(32px, 6.5vw, 41px);
+    letter-spacing: -1.3px;
   }
 
   .op-about-intro-description {
-    margin-top: 21px;
+    margin-top: 22px;
   }
 
   .op-about-intro-description p {
@@ -1354,36 +1349,47 @@
 
   .op-about-features,
   .op-about-values {
-    padding: 52px 5px;
+    padding: 59px 8px;
+  }
+
+  .op-about-section-heading {
+    margin-bottom: 30px;
   }
 
   .op-about-feature-grid,
   .op-about-values-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 11px;
   }
 
   .op-about-feature-card {
-    min-height: 190px;
-    padding: 19px;
+    min-height: 220px;
+    padding: 18px 16px;
   }
 
   .op-about-feature-card h3 {
-    margin-top: 21px;
+    margin-top: 22px;
+    font-size: 13px;
   }
 
   .op-about-feature-card p,
   .op-about-value p {
     font-size: 11px;
+    line-height: 1.8;
   }
 
   .op-about-process {
-    padding: 57px 5px;
+    gap: 35px;
+    padding: 65px 8px;
   }
 
   .op-about-step {
-    gap: 14px;
+    gap: 15px;
     min-height: 110px;
+  }
+
+  .op-about-step-content {
+    padding-bottom: 25px;
   }
 
   .op-about-step-content h3 {
@@ -1392,47 +1398,64 @@
 
   .op-about-step-content p {
     font-size: 11px;
+    line-height: 1.85;
   }
 
   .op-about-values-heading {
-    margin-bottom: 27px;
+    margin-bottom: 28px;
   }
 
   .op-about-value {
-    min-height: 165px;
-    padding: 19px;
+    min-height: 185px;
+    padding: 18px 16px;
+  }
+
+  .op-about-value-number {
+    top: 27px;
+    right: 16px;
+  }
+
+  .op-about-value h3 {
+    margin-top: 20px;
+    font-size: 13px;
   }
 
   .op-about-mission {
-    gap: 23px;
-    padding: 34px 21px;
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding: 37px 26px;
   }
 
   .op-about-mission-content h2 {
-    font-size: 33px;
-    letter-spacing: -1.2px;
+    font-size: clamp(32px, 7vw, 42px);
+    letter-spacing: -1.3px;
   }
 
   .op-about-mission-content p {
     font-size: 11px;
-  }
-
-  .op-about-mission-decoration {
-    width: 150px;
-    height: 150px;
+    line-height: 1.9;
   }
 
   .op-about-mission-side {
-    min-height: 165px;
+    min-height: 185px;
+  }
+
+  .op-about-mission-decoration {
+    width: 155px;
+    height: 155px;
   }
 
   .op-about-cta {
     min-height: 320px;
-    padding: 39px 22px;
+    padding: 42px 26px;
+  }
+
+  .op-about-cta-content {
+    max-width: 470px;
   }
 
   .op-about-cta h2 {
-    font-size: 41px;
+    font-size: clamp(39px, 8vw, 50px);
     letter-spacing: -1.5px;
   }
 
@@ -1441,15 +1464,283 @@
   }
 
   .op-about-cta-decoration {
-    right: -185px;
-    opacity: 0.3;
+    right: -125px;
+    opacity: 0.35;
   }
 
   .op-about-bottom-note {
-    flex-direction: column;
-    gap: 9px;
+    padding-top: 20px;
     font-size: 8px;
     letter-spacing: 1px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 390px) {
+  .op-about-shell {
+    padding: 12px 10px 15px;
+  }
+
+  .op-about-hero {
+    gap: 28px;
+    padding: 34px 19px 68px;
+  }
+
+  .op-about-eyebrow {
+    gap: 9px;
+    font-size: 8px;
+    letter-spacing: 1.2px;
+  }
+
+  .op-about-hero h1 {
+    font-size: clamp(35px, 10vw, 42px);
+    letter-spacing: -2px;
+    line-height: 1.06;
+  }
+
+  .op-about-hero-description {
+    font-size: 11px;
+  }
+
+  .op-about-hero-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .op-about-primary-button {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .op-about-hero-visual {
+    padding: 10px;
+  }
+
+  .op-about-visual-top {
+    font-size: 7px;
+    letter-spacing: 0.8px;
+  }
+
+  .op-about-visual-indicator {
+    font-size: 7px;
+  }
+
+  .op-about-visual-image {
+    height: 165px;
+  }
+
+  .op-about-art-sun {
+    width: 58px;
+    height: 58px;
+  }
+
+  .op-about-visual-info {
+    gap: 9px;
+    padding: 9px;
+  }
+
+  .op-about-visual-info-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .op-about-visual-info strong {
+    font-size: 10px;
+  }
+
+  .op-about-visual-info span {
+    font-size: 9px;
+  }
+
+  .op-about-visual-bottom {
+    font-size: 7px;
+    letter-spacing: 0.6px;
+  }
+
+  .op-about-hero-bottom {
+    right: 19px;
+    left: 19px;
+    bottom: 19px;
+    font-size: 7px;
+    letter-spacing: 0.6px;
+  }
+
+  .op-about-intro {
+    padding: 52px 5px;
+  }
+
+  .op-about-intro-content h2,
+  .op-about-section-heading h2,
+  .op-about-process-heading h2,
+  .op-about-values-heading h2 {
+    font-size: 32px;
+    letter-spacing: -1.1px;
+  }
+
+  .op-about-intro-description p {
+    font-size: 11px;
+  }
+
+  .op-about-features,
+  .op-about-values {
+    padding: 48px 5px;
+  }
+
+  .op-about-feature-grid,
+  .op-about-values-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .op-about-feature-card {
+    min-height: 185px;
+    padding: 19px;
+  }
+
+  .op-about-feature-card h3 {
+    margin-top: 20px;
+  }
+
+  .op-about-value {
+    min-height: 160px;
+    padding: 19px;
+  }
+
+  .op-about-value-number {
+    right: 19px;
+  }
+
+  .op-about-process {
+    padding: 53px 5px;
+  }
+
+  .op-about-step {
+    gap: 12px;
+    min-height: 110px;
+  }
+
+  .op-about-step-number {
+    width: 37px;
+  }
+
+  .op-about-step-number > span {
+    width: 35px;
+    height: 35px;
+  }
+
+  .op-about-step-content h3 {
+    font-size: 13px;
+  }
+
+  .op-about-step-content p {
+    font-size: 11px;
+  }
+
+  .op-about-mission {
+    gap: 20px;
+    padding: 31px 20px;
+  }
+
+  .op-about-mission-content h2 {
+    font-size: 32px;
+    letter-spacing: -1.1px;
+  }
+
+  .op-about-mission-decoration {
+    width: 140px;
+    height: 140px;
+  }
+
+  .op-about-mission-side {
+    min-height: 160px;
+  }
+
+  .op-about-cta {
+    min-height: 310px;
+    padding: 35px 20px;
+  }
+
+  .op-about-cta-eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.2px;
+  }
+
+  .op-about-cta h2 {
+    font-size: 38px;
+    letter-spacing: -1.4px;
+  }
+
+  .op-about-cta p {
+    font-size: 11px;
+  }
+
+  .op-about-cta-button {
+    width: 100%;
+    min-height: 47px;
+    padding: 0 12px;
+    font-size: 10px;
+  }
+
+  .op-about-cta-decoration {
+    right: -190px;
+    opacity: 0.25;
+  }
+
+  .op-about-bottom-note {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+    font-size: 7px;
+    letter-spacing: 0.8px;
+  }
+}
+
+/* =========================================================
+   EXTRA SMALL DEVICES
+========================================================= */
+
+@media (max-width: 320px) {
+  .op-about-shell {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .op-about-hero {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .op-about-hero h1 {
+    font-size: 33px;
+  }
+
+  .op-about-visual-indicator {
+    display: none;
+  }
+
+  .op-about-visual-info > svg {
+    display: none;
+  }
+
+  .op-about-intro-content h2,
+  .op-about-section-heading h2,
+  .op-about-process-heading h2,
+  .op-about-values-heading h2 {
+    font-size: 29px;
+  }
+
+  .op-about-mission,
+  .op-about-cta {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .op-about-cta h2 {
+    font-size: 34px;
   }
 }
 
