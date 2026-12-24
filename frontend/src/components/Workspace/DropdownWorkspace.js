@@ -1,5 +1,6 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import axios from "axios";
 
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
@@ -16,9 +17,30 @@ const DropdownWorkspace = ({
   const [showEdit, setShowEdit] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const handleDelete = async () => {
-    const workspaceName = workspaceDetails?.name;
+  const workspaceName = workspaceDetails?.name;
 
+  // Close edit modal with Escape key
+  useEffect(() => {
+    if (!showEdit) return;
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setShowEdit(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+
+    // Prevent background scrolling while modal is open
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = "";
+    };
+  }, [showEdit]);
+
+  const handleDelete = async () => {
     if (!workspaceName || isDeleting) return;
 
     const confirmed = window.confirm(
@@ -79,20 +101,30 @@ const DropdownWorkspace = ({
     }
   };
 
+  const handleEdit = () => {
+    setShowEdit(true);
+  };
+
+  const closeEdit = () => {
+    setShowEdit(false);
+  };
+
   return (
     <>
+      {/* Workspace Dropdown */}
       <ul className="workspace-list" aria-label="Workspace actions">
         <li>
           <button
             type="button"
             className="workspace-btn"
-            onClick={() => setShowEdit(true)}
+            onClick={handleEdit}
             disabled={isDeleting}
           >
             <span className="workspace-action-icon">
               <EditRoundedIcon />
             </span>
-            Edit workspace
+
+            <span>Edit workspace</span>
           </button>
         </li>
 
@@ -107,30 +139,40 @@ const DropdownWorkspace = ({
               <DeleteOutlineRoundedIcon />
             </span>
 
-            {isDeleting ? "Deleting..." : "Delete workspace"}
+            <span>
+              {isDeleting ? "Deleting..." : "Delete workspace"}
+            </span>
           </button>
         </li>
       </ul>
 
-      {showEdit && (
-        <div
-          className="popup-modal"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setShowEdit(false);
-            }
-          }}
-        >
-          <div className="popup-form-container">
-            <EditWorkspace
-              onClose={() => setShowEdit(false)}
-              workspaceDetails={workspaceDetails}
-              updateWorkspaceName={updateWorkspaceName}
-            />
-          </div>
-        </div>
-      )}
+      {/* Edit Workspace Modal - Rendered outside workspace card */}
+      {showEdit &&
+        createPortal(
+          <div
+            className="popup-modal dropdown-edit-modal"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                closeEdit();
+              }
+            }}
+          >
+            <div
+              className="popup-form-container dropdown-edit-container"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Edit workspace"
+            >
+              <EditWorkspace
+                onClose={closeEdit}
+                workspaceDetails={workspaceDetails}
+                updateWorkspaceName={updateWorkspaceName}
+              />
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 };

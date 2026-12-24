@@ -1,8 +1,12 @@
+
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import "./Workspace.css";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import DriveFileRenameOutlineRoundedIcon from "@mui/icons-material/DriveFileRenameOutlineRounded";
+
+import "./EditWorkspace.css";
 
 const EditWorkspace = ({
   onClose,
@@ -11,77 +15,103 @@ const EditWorkspace = ({
 }) => {
   const originalName = workspaceDetails?.name || "";
 
-  const [inputValue, setInputValue] = useState(originalName);
+  const [workspaceName, setWorkspaceName] = useState(originalName);
   const [isSaving, setIsSaving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setInputValue(originalName);
-  }, [originalName]);
+    setWorkspaceName(workspaceDetails?.name || "");
+    setError("");
+  }, [workspaceDetails]);
 
-  const trimmedName = inputValue.trim();
-
-  const isSaveButtonDisabled =
-    !trimmedName || trimmedName === originalName || isSaving;
-
-  const handleWorkspace = async (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (isSaveButtonDisabled) return;
+    if (isSaving) return;
 
-    setIsSaving(true);
-    setErrorMessage("");
+    const trimmedName = workspaceName.trim();
+
+    if (!trimmedName) {
+      setError("Please enter a workspace name.");
+      return;
+    }
+
+    if (trimmedName.length < 2) {
+      setError("Workspace name must contain at least 2 characters.");
+      return;
+    }
+
+    if (trimmedName === originalName) {
+      setError("Please enter a different workspace name.");
+      return;
+    }
 
     try {
+      setIsSaving(true);
+      setError("");
+
       const response = await axios.patch(
         "http://localhost:4000/pic/editWS",
         {
           name: originalName,
           newName: trimmedName,
         },
-        { withCredentials: true }
+        {
+          withCredentials: true,
+        }
       );
 
       if (response.data?.success === false) {
-        setErrorMessage(
-          response.data.message || "Workspace name already exists."
+        setError(
+          response.data?.message || "Unable to update workspace name."
         );
         return;
       }
 
       updateWorkspaceName(originalName, trimmedName);
       onClose();
-    } catch (error) {
-      console.error("Workspace update failed:", error);
-      setErrorMessage(
-        error.response?.data?.message ||
-          "Unable to update workspace. Please try again."
-      );
+    } catch (err) {
+      console.error("Workspace update failed:", err);
+
+      const statusCode = err.response?.status;
+
+      let message =
+        err.response?.data?.message ||
+        "Something went wrong while updating the workspace.";
+
+      if (statusCode === 401 || statusCode === 403) {
+        message =
+          "Your session may have expired. Please log in again.";
+      } else if (statusCode === 409) {
+        message = "A workspace with this name already exists.";
+      } else if (!err.response) {
+        message =
+          "Unable to connect to the server. Please check whether the backend is running.";
+      }
+
+      setError(message);
     } finally {
       setIsSaving(false);
     }
   };
 
   return (
-    <section
-      className="edit-workspace-dialog"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="edit-workspace-title"
-    >
-      <header className="edit-workspace-header">
+    <div className="edit-workspace">
+      <div className="edit-workspace-header">
         <div className="edit-workspace-heading">
-          <span className="edit-workspace-eyebrow">
-            WORKSPACE SETTINGS / 02
-          </span>
+          <div className="edit-workspace-icon">
+            <DriveFileRenameOutlineRoundedIcon />
+          </div>
 
-          <h2 id="edit-workspace-title" className="edit-workspace-title">
-            Rename this space.
-          </h2>
+          <div>
+            <span className="edit-workspace-eyebrow">
+              WORKSPACE SETTINGS
+            </span>
 
-          <p className="edit-workspace-description">
-            Give this workspace a name that feels right.
-          </p>
+            <h2>Edit workspace</h2>
+
+            <p>Update the name of your workspace.</p>
+          </div>
         </div>
 
         <button
@@ -89,48 +119,54 @@ const EditWorkspace = ({
           className="edit-workspace-close"
           onClick={onClose}
           disabled={isSaving}
-          aria-label="Close dialog"
+          aria-label="Close edit workspace"
         >
           <CloseRoundedIcon />
         </button>
-      </header>
+      </div>
 
-      <form onSubmit={handleWorkspace}>
-        <div className="edit-workspace-body">
-          <label htmlFor="workspace-name" className="edit-workspace-label">
+      <form
+        className="edit-workspace-form"
+        onSubmit={handleSubmit}
+        noValidate
+      >
+        <div className="edit-workspace-field">
+          <label htmlFor="edit-workspace-name">
             Workspace name
           </label>
 
-          <input
-            id="workspace-name"
-            type="text"
-            placeholder="e.g. Brand Assets"
-            className="edit-workspace-input"
-            value={inputValue}
-            onChange={(event) => {
-              setInputValue(event.target.value);
-              setErrorMessage("");
-            }}
-            maxLength={60}
-            autoFocus
-            disabled={isSaving}
-          />
+          <div className="edit-workspace-input-wrapper">
+            <EditOutlinedIcon className="edit-workspace-input-icon" />
 
-          <div className="edit-workspace-input-meta">
-            <p className="edit-workspace-hint">
-              Keep it short, clear and easy to recognise.
-            </p>
-            <span>{inputValue.length}/60</span>
+            <input
+              id="edit-workspace-name"
+              type="text"
+              value={workspaceName}
+              onChange={(event) => {
+                setWorkspaceName(event.target.value);
+                if (error) setError("");
+              }}
+              placeholder="Enter workspace name"
+              maxLength={60}
+              autoFocus
+              disabled={isSaving}
+            />
           </div>
 
-          {errorMessage && (
-            <div className="edit-workspace-error" role="alert">
-              {errorMessage}
-            </div>
-          )}
+          <div className="edit-workspace-helper">
+            <span>Choose a clear name for easy identification.</span>
+            <span>{workspaceName.length}/60</span>
+          </div>
         </div>
 
-        <footer className="edit-workspace-footer">
+        {error && (
+          <div className="edit-workspace-error" role="alert">
+            <span className="edit-workspace-error-dot" />
+            {error}
+          </div>
+        )}
+
+        <div className="edit-workspace-actions">
           <button
             type="button"
             className="edit-workspace-cancel"
@@ -143,7 +179,7 @@ const EditWorkspace = ({
           <button
             type="submit"
             className="edit-workspace-save"
-            disabled={isSaveButtonDisabled}
+            disabled={isSaving || !workspaceName.trim()}
           >
             {isSaving ? (
               <>
@@ -154,9 +190,9 @@ const EditWorkspace = ({
               "Save changes"
             )}
           </button>
-        </footer>
+        </div>
       </form>
-    </section>
+    </div>
   );
 };
 

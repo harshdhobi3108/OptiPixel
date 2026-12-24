@@ -1,137 +1,143 @@
 
 /* =========================================
    OPTIPIXEL — WORKSPACE DROPDOWN
-   Warm Minimal
+   Clean Floating Menu
 ========================================= */
 
-.workspace-list {
+.workspace-card-actions {
   position: relative;
-  z-index: 30;
-  width: 190px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* DROPDOWN MENU */
+
+.workspace-list {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 999;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  width: 210px;
   margin: 0;
-  padding: 6px;
+  padding: 7px;
   list-style: none;
 
-  background: #FFFFFF;
-  border: 1px solid #E9E7DF;
-  border-radius: 11px;
-  box-shadow: 0 12px 30px rgba(37, 40, 36, 0.12);
+  background: #ffffff;
+  border: 1px solid #e9e7df;
+  border-radius: 12px;
 
-  animation: workspace-dropdown-enter 160ms ease-out;
+  box-shadow:
+    0 16px 40px rgba(25, 30, 24, 0.14),
+    0 3px 8px rgba(25, 30, 24, 0.06);
+
+  animation: workspaceDropdownEnter 160ms ease-out;
+  transform-origin: top right;
 }
 
 .workspace-list li {
+  width: 100%;
   margin: 0;
   padding: 0;
 }
 
+/* MENU BUTTONS */
+
 .workspace-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
+
   width: 100%;
-  min-height: 39px;
+  min-height: 43px;
   padding: 0 11px;
 
-  color: #454941;
-  background: transparent;
   border: none;
-  border-radius: 7px;
+  border-radius: 8px;
+  background: transparent;
 
-  font-family: "Inter", "Segoe UI", sans-serif;
+  color: #303b32;
+  font-family: inherit;
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 500;
   text-align: left;
 
   cursor: pointer;
   transition:
-    color 160ms ease,
-    background 160ms ease;
+    background 160ms ease,
+    color 160ms ease;
 }
 
 .workspace-btn:hover:not(:disabled) {
-  color: #252824;
-  background: #F7F6F2;
+  background: #f5f3ed;
+  color: #b85f42;
 }
 
-.workspace-action-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-  font-size: 16px;
-}
-
-.workspace-delete-btn {
-  color: #B85D43;
-}
-
-.workspace-delete-btn:hover:not(:disabled) {
-  color: #A9432C;
-  background: #FFF1EB;
+.workspace-btn:focus-visible {
+  outline: 2px solid #d97757;
+  outline-offset: 2px;
 }
 
 .workspace-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* =========================================
-   EDIT POPUP
-========================================= */
+/* ICON */
 
-.popup-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1100;
+.workspace-action-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 30px;
+  height: 30px;
 
-  padding: 20px;
-  background: rgba(37, 40, 36, 0.35);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid #ece9e1;
+  border-radius: 8px;
+
+  background: #faf9f6;
+  color: #657264;
 }
 
-.popup-form-container {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 440px;
-  animation: workspace-modal-enter 180ms ease-out;
+.workspace-action-icon svg {
+  font-size: 17px;
 }
 
-.popup-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  cursor: default;
+/* DELETE */
+
+.workspace-delete-btn {
+  color: #b64f43;
 }
 
-/* =========================================
-   ANIMATIONS
-========================================= */
+.workspace-delete-btn .workspace-action-icon {
+  border-color: #f1e3df;
+  background: #fff8f6;
+  color: #c45b4d;
+}
 
-@keyframes workspace-dropdown-enter {
+.workspace-delete-btn:hover:not(:disabled) {
+  background: #fff0ed;
+  color: #b43d32;
+}
+
+.workspace-delete-btn:hover:not(:disabled) .workspace-action-icon {
+  border-color: #f0d0c9;
+  background: #ffffff;
+}
+
+/* DROPDOWN ANIMATION */
+
+@keyframes workspaceDropdownEnter {
   from {
     opacity: 0;
-    transform: translateY(-5px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes workspace-modal-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translateY(-6px) scale(0.98);
   }
 
   to {
@@ -140,9 +146,113 @@
   }
 }
 
+/* =========================================
+   EDIT WORKSPACE MODAL
+========================================= */
+
+.workspace-edit-modal.popup-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10000 !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+
+  padding: 20px;
+  box-sizing: border-box;
+
+  background: rgba(15, 18, 15, 0.68);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  animation: workspaceModalBackdrop 180ms ease;
+}
+
+.workspace-edit-modal-content.popup-form-container {
+  position: relative;
+
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100vh - 40px);
+
+  margin: auto;
+  padding: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  border: 1px solid #e9e7df;
+  border-radius: 15px;
+
+  background: #ffffff;
+
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
+
+  animation: workspaceModalEnter 220ms ease-out;
+}
+
+/* MODAL ANIMATIONS */
+
+@keyframes workspaceModalBackdrop {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes workspaceModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+  .workspace-list {
+    width: 195px;
+    right: 0;
+  }
+
+  .workspace-edit-modal.popup-modal {
+    align-items: center !important;
+    padding: 14px;
+  }
+
+  .workspace-edit-modal-content.popup-form-container {
+    max-width: 100%;
+    max-height: calc(100dvh - 28px);
+    border-radius: 13px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .workspace-list,
-  .popup-form-container {
+  .workspace-edit-modal.popup-modal,
+  .workspace-edit-modal-content.popup-form-container {
     animation: none;
+  }
+
+  .workspace-btn {
+    transition: none;
   }
 }
