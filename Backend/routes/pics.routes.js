@@ -19,8 +19,28 @@ const validateImage = require("../middleware/validateImageMW");
 // ---------------------------------------------
 
 const fs = require("fs/promises");
+const fsSync = require("fs");
 const path = require("path");
 const AWS = require("aws-sdk");
+
+// ---------------------------------------------
+// STORAGE PLAN CONFIGURATION
+// ---------------------------------------------
+
+const STORAGE_LIMITS = {
+  free: 500 * 1024 * 1024,
+  pro: 5 * 1024 * 1024 * 1024,
+  business: 20 * 1024 * 1024 * 1024,
+};
+
+const PLAN_NAMES = {
+  free: "Free",
+  pro: "Pro",
+  business: "Business",
+};
+
+const MB = 1024 * 1024;
+const GB = 1024 * 1024 * 1024;
 
 // ---------------------------------------------
 // AWS S3 CONFIGURATION
@@ -51,10 +71,80 @@ if (
 const UPLOAD_DIRECTORY = path.resolve(__dirname, "../uploads");
 
 // ---------------------------------------------
-// HELPER FUNCTIONS
+// HELPER: FORMAT STORAGE
 // ---------------------------------------------
 
-// Delete a local temporary file safely.
+const formatStorage = (bytes = 0) => {
+  const value = Math.max(0, Number(bytes) || 0);
+
+  if (value >= GB) {
+    return `${(value / GB).toFixed(2)} GB`;
+  }
+
+  return `${(value / MB).toFixed(2)} MB`;
+};
+
+// ---------------------------------------------
+// HELPER: GET PLAN LIMIT
+// ---------------------------------------------
+
+const getPlanLimit = (plan) => {
+  return STORAGE_LIMITS[plan] || STORAGE_LIMITS.free;
+};
+
+// ---------------------------------------------
+// HELPER: GET STORAGE DETAILS
+// ---------------------------------------------
+
+const getStorageDetails = (currentUser) => {
+  const plan = currentUser.plan || "free";
+
+  const storageLimitBytes =
+    currentUser.storageLimitBytes || getPlanLimit(plan);
+
+  const storageUsedBytes = Math.max(
+    0,
+    currentUser.storageUsedBytes || 0
+  );
+
+  const storageRemainingBytes = Math.max(
+    0,
+    storageLimitBytes - storageUsedBytes
+  );
+
+  const usagePercentage =
+    storageLimitBytes > 0
+      ? Math.min(
+          100,
+          Number(
+            ((storageUsedBytes / storageLimitBytes) * 100).toFixed(2)
+          )
+        )
+      : 0;
+
+  return {
+    plan,
+    planName: PLAN_NAMES[plan] || "Free",
+
+    storageLimitBytes,
+    storageUsedBytes,
+    storageRemainingBytes,
+
+    storageLimit: formatStorage(storageLimitBytes),
+    storageUsed: formatStorage(storageUsedBytes),
+    storageRemaining: formatStorage(storageRemainingBytes),
+
+    usagePercentage,
+
+    storageUsageInitialized:
+      currentUser.storageUsageInitialized === true,
+  };
+};
+
+// ---------------------------------------------
+// HELPER: REMOVE LOCAL TEMPORARY FILE
+// ---------------------------------------------
+
 const removeLocalFile = async (filename) => {
   if (!filename) return;
 
@@ -67,13 +157,17 @@ const removeLocalFile = async (filename) => {
   }
 };
 
-// Delete multiple images from S3 and verify the result.
-const deleteS3Images = async (filenames = []) => {
-  if (!filenames.length) return;
+// ---------------------------------------------
+// HELPER: DELETE S3 IMAGES
+// ---------------------------------------------
 
-  // S3 DeleteObjects supports up to 1000 objects per request.
-  for (let i = 0; i < filenames.length; i += 1000) {
-    const batch = filenames.slice(i, i + 1000);
+const deleteS3Images = async (filenames = []) => {
+  const uniqueFilenames = [...new Set(filenames)];
+
+  if (!uniqueFilenames.length) return;
+
+  for (let i = 0; i < uniqueFilenames.length; i += 1000) {
+    const batch = uniqueFilenames.slice(i, i + 1000);
 
     const result = await s3
       .deleteObjects({
@@ -101,9 +195,182 @@ const deleteS3Images = async (filenames = []) => {
   }
 };
 
-// Delete a single image from S3.
 const deleteS3Image = async (filename) => {
   return deleteS3Images([filename]);
+};
+
+// ---------------------------------------------
+// HELPER: GET EXACT IMAGE SIZE
+// ---------------------------------------------
+
+const getImageSizeBytes = async (image) => {
+  // Use stored size only when it is a valid positive integer.
+  // Explicit null/undefined values must use the S3 fallback.
+
+  if (
+    image.sizeBytes !== undefined &&
+    image.sizeBytes !== null &&
+    Number.isSafeInteger(Number(image.sizeBytes)) &&
+    Number(image.sizeBytes) > 0
+  ) {
+    return Number(image.sizeBytes);
+  }
+
+  // Fallback for older image records.
+  // Get the actual size from S3 instead of estimating from MB text.
+
+  const result = await s3
+    .headObject({
+      Bucket: BUCKET_NAME,
+      Key: image.name,
+    })
+    .promise();
+
+  if (
+    !Number.isSafeInteger(result.ContentLength) ||
+    result.ContentLength <= 0
+  ) {
+    throw new Error(
+      `Unable to determine actual storage size for ${image.name}`
+    );
+  }
+
+  return result.ContentLength;
+};
+
+// ---------------------------------------------
+// HELPER: RELEASE RESERVED STORAGE
+// ---------------------------------------------
+
+const releaseStorage = async (userId, bytes) => {
+  if (!bytes || bytes <= 0) return;
+
+  await user.updateOne(
+    { _id: userId },
+    [
+      {
+        $set: {
+          storageUsedBytes: {
+            $max: [
+              0,
+              {
+                $subtract: [
+                  { $ifNull: ["$storageUsedBytes", 0] },
+                  bytes,
+                ],
+              },
+            ],
+          },
+        },
+      },
+    ]
+  );
+};
+
+// ---------------------------------------------
+// HELPER: RESERVE STORAGE ATOMICALLY
+// ---------------------------------------------
+
+const reserveStorage = async (userId, bytes) => {
+  const result = await user.updateOne(
+    {
+      _id: userId,
+      storageUsageInitialized: true,
+
+      $expr: {
+        $lte: [
+          {
+            $add: [
+              { $ifNull: ["$storageUsedBytes", 0] },
+              bytes,
+            ],
+          },
+          {
+            $ifNull: [
+              "$storageLimitBytes",
+              STORAGE_LIMITS.free,
+            ],
+          },
+        ],
+      },
+    },
+    {
+      $inc: {
+        storageUsedBytes: bytes,
+      },
+    }
+  );
+
+  if (result.modifiedCount === 1) {
+    return { success: true };
+  }
+
+  const currentUser = await user.findById(userId).select(
+    "storageUsageInitialized storageUsedBytes storageLimitBytes plan"
+  );
+
+  if (!currentUser) {
+    return {
+      success: false,
+      status: StatusCodes.NOT_FOUND,
+      message: "User account not found.",
+    };
+  }
+
+  if (currentUser.storageUsageInitialized !== true) {
+    return {
+      success: false,
+      status: StatusCodes.CONFLICT,
+      message:
+        "Your storage account is being initialized. Please try again later.",
+    };
+  }
+
+  const used = currentUser.storageUsedBytes || 0;
+
+  const limit =
+    currentUser.storageLimitBytes ||
+    getPlanLimit(currentUser.plan);
+
+  return {
+    success: false,
+    status: StatusCodes.PAYLOAD_TOO_LARGE,
+    message:
+      "Storage limit exceeded. Upgrade your plan to upload more images.",
+
+    storage: {
+      usedBytes: used,
+      limitBytes: limit,
+      remainingBytes: Math.max(0, limit - used),
+
+      used: formatStorage(used),
+      limit: formatStorage(limit),
+      remaining: formatStorage(Math.max(0, limit - used)),
+
+      plan: currentUser.plan || "free",
+    },
+  };
+};
+
+// ---------------------------------------------
+// HELPER: UPDATE USER IMAGE STATISTICS
+// ---------------------------------------------
+
+const addUserImageStats = async (userId, image) => {
+  return user.updateOne(
+    { _id: userId },
+    {
+      $inc: {
+        img_count: 1,
+      },
+      $push: {
+        recent: {
+          $each: [image],
+          $slice: -5,
+        },
+      },
+    }
+  );
 };
 
 // ---------------------------------------------
@@ -160,11 +427,9 @@ router.post("/addWS", authenticateToken, async (req, res) => {
 
 router.post(
   "/addPic",
-
-  // 1. Authenticate the user.
   authenticateToken,
 
-  // 2. Multer: receive and temporarily store the image.
+  // Multer upload
   (req, res, next) => {
     upload.single("image")(req, res, (error) => {
       if (error) {
@@ -180,14 +445,20 @@ router.post(
     });
   },
 
-  // 3. Sharp: verify actual image contents and re-encode.
+  // Sharp validation
   validateImage,
 
-  // 4. Upload the verified image to AWS S3.
+  // Upload handler
   async (req, res) => {
     let uploadedToS3 = false;
     let workspaceUpdated = false;
+    let userStatsUpdated = false;
+    let storageReserved = false;
+    let reservationSafeToRelease = true;
+
     let imageName = null;
+    let workspace = null;
+    let fileSizeBytes = 0;
 
     try {
       if (!req.file) {
@@ -206,8 +477,7 @@ router.post(
         });
       }
 
-      // Find only the workspace belonging to the logged-in user.
-      const workspace = await WS.findOne({
+      workspace = await WS.findOne({
         uid: req.user.id,
         name: WSname,
       });
@@ -228,47 +498,97 @@ router.post(
         });
       }
 
-      // Multer generates a unique filename.
+      if (currentUser.storageUsageInitialized !== true) {
+        return res.status(StatusCodes.CONFLICT).json({
+          message:
+            "Storage initialization is incomplete. Please try again later.",
+          success: false,
+        });
+      }
+
+      // Actual file size AFTER Sharp re-encoding.
+      fileSizeBytes = req.file.size;
+
+      if (!Number.isSafeInteger(fileSizeBytes) || fileSizeBytes <= 0) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          message: "Invalid image size.",
+          success: false,
+        });
+      }
+
       imageName = req.file.filename;
+
+      // Reserve quota before uploading to S3.
+      const reservation = await reserveStorage(
+        req.user.id,
+        fileSizeBytes
+      );
+
+      
+      if (!reservation.success) {
+        const statusCode =
+          Number.isInteger(reservation.status) &&
+          reservation.status >= 400 &&
+          reservation.status <= 599
+            ? reservation.status
+            : StatusCodes.INTERNAL_SERVER_ERROR;
+
+        return res.status(statusCode).json({
+          success: false,
+          message:
+            reservation.message || "Unable to reserve storage for this image.",
+          ...(reservation.storage && {
+            storage: reservation.storage,
+          }),
+        });
+      }
+
+      storageReserved = true;
 
       const newImage = {
         name: imageName,
         uploadedAt: new Date(),
-        size: (req.file.size / (1024 * 1024)).toFixed(2),
+        size: (fileSizeBytes / MB).toFixed(2),
+        sizeBytes: fileSizeBytes,
       };
 
-      // Upload the verified image to S3.
+      // Upload verified image to S3.
       const uploadResult = await s3
         .upload({
           Bucket: BUCKET_NAME,
           Key: imageName,
-          Body: require("fs").createReadStream(req.file.path),
+          Body: fsSync.createReadStream(req.file.path),
           ContentType: req.file.mimetype,
         })
         .promise();
 
       uploadedToS3 = true;
 
-      // Save image information in the workspace.
+      // Save image metadata.
       workspace.images.push(newImage);
       await workspace.save();
 
       workspaceUpdated = true;
 
       // Update user dashboard statistics.
-      currentUser.img_count = (currentUser.img_count || 0) + 1;
+      const statsResult = await addUserImageStats(
+        req.user.id,
+        newImage
+      );
 
-      if (!Array.isArray(currentUser.recent)) {
-        currentUser.recent = [];
+      if (statsResult.modifiedCount !== 1) {
+        throw new Error("Unable to update user image statistics.");
       }
 
-      currentUser.recent.push(newImage);
+      userStatsUpdated = true;
 
-      if (currentUser.recent.length > 5) {
-        currentUser.recent = currentUser.recent.slice(-5);
-      }
+      console.log("STORAGE RESERVED:", {
+        userId: req.user.id,
+        uploadedBytes: fileSizeBytes,
+        uploadedMB: (fileSizeBytes / MB).toFixed(2),
+      });
 
-      await currentUser.save();
+      console.log("IMAGE UPLOAD SUCCESS:", imageName);
 
       return res.status(StatusCodes.OK).json({
         message: "Image uploaded successfully!",
@@ -281,13 +601,39 @@ router.post(
     } catch (error) {
       console.error("Image upload error:", error);
 
-      // Roll back workspace image if it was already saved.
+      // Roll back user statistics if already updated.
+      if (userStatsUpdated && imageName) {
+        try {
+          await user.updateOne(
+            { _id: req.user.id },
+            {
+              $inc: {
+                img_count: -1,
+              },
+              $pull: {
+                recent: {
+                  name: imageName,
+                },
+              },
+            }
+          );
+        } catch (rollbackError) {
+          reservationSafeToRelease = false;
+
+          console.error(
+            "User statistics rollback failed:",
+            rollbackError
+          );
+        }
+      }
+
+      // Roll back workspace metadata.
       if (workspaceUpdated && imageName) {
         try {
-          await WS.updateOne(
+          const rollbackResult = await WS.updateOne(
             {
+              _id: workspace._id,
               uid: req.user.id,
-              name: req.body.WSname,
             },
             {
               $pull: {
@@ -297,17 +643,44 @@ router.post(
               },
             }
           );
+
+          if (rollbackResult.modifiedCount !== 1) {
+            reservationSafeToRelease = false;
+
+            console.error(
+              "Workspace metadata rollback did not complete."
+            );
+          }
         } catch (rollbackError) {
-          console.error("Workspace rollback failed:", rollbackError);
+          reservationSafeToRelease = false;
+
+          console.error(
+            "Workspace rollback failed:",
+            rollbackError
+          );
         }
       }
 
-      // Remove uploaded S3 object if database operation failed.
+      // Remove S3 object if it was uploaded.
       if (uploadedToS3 && imageName) {
         try {
           await deleteS3Image(imageName);
         } catch (rollbackError) {
+          reservationSafeToRelease = false;
+
           console.error("S3 rollback failed:", rollbackError);
+        }
+      }
+
+      // Release reservation only when rollback is safe.
+      if (storageReserved && reservationSafeToRelease) {
+        try {
+          await releaseStorage(req.user.id, fileSizeBytes);
+        } catch (rollbackError) {
+          console.error(
+            "Storage reservation rollback failed:",
+            rollbackError
+          );
         }
       }
 
@@ -316,7 +689,6 @@ router.post(
         success: false,
       });
     } finally {
-      // Always remove the local temporary image.
       if (req.file) {
         await removeLocalFile(req.file.filename);
       }
@@ -344,10 +716,20 @@ router.delete("/deleteWS/:WSname", authenticateToken, async (req, res) => {
       });
     }
 
+    if (!Array.isArray(workspace.images)) {
+      workspace.images = [];
+    }
+
     const imageNames = workspace.images.map((image) => image.name);
 
-    // First delete all workspace images from S3.
-    // If S3 deletion fails, preserve the workspace in MongoDB.
+    // Calculate exact storage before deleting S3 objects.
+    let totalStorageBytes = 0;
+
+    for (const image of workspace.images) {
+      totalStorageBytes += await getImageSizeBytes(image);
+    }
+
+    // Delete S3 objects first.
     try {
       await deleteS3Images(imageNames);
     } catch (s3Error) {
@@ -360,45 +742,88 @@ router.delete("/deleteWS/:WSname", authenticateToken, async (req, res) => {
       });
     }
 
-    // Delete workspace from MongoDB after S3 cleanup succeeds.
+    // Delete workspace from MongoDB.
     const deleteResult = await WS.deleteOne({
       _id: workspace._id,
       uid: req.user.id,
     });
 
     if (deleteResult.deletedCount !== 1) {
+      console.error(
+        "S3 objects were deleted, but workspace removal failed."
+      );
+
       return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
-        message: "Images were deleted, but workspace removal failed.",
+        message:
+          "Images were deleted from S3, but workspace removal failed. Please contact support.",
         success: false,
       });
     }
 
-    // Update user statistics.
-    const currentUser = await user.findById(req.user.id);
+    // Release storage and update statistics atomically.
+    await user.updateOne(
+      { _id: req.user.id },
+      [
+        {
+          $set: {
+            storageUsedBytes: {
+              $max: [
+                0,
+                {
+                  $subtract: [
+                    { $ifNull: ["$storageUsedBytes", 0] },
+                    totalStorageBytes,
+                  ],
+                },
+              ],
+            },
 
-    if (currentUser) {
-      currentUser.recent = (currentUser.recent || []).filter(
-        (image) => !imageNames.includes(image.name)
-      );
+            img_count: {
+              $max: [
+                0,
+                {
+                  $subtract: [
+                    { $ifNull: ["$img_count", 0] },
+                    imageNames.length,
+                  ],
+                },
+              ],
+            },
 
-      currentUser.img_count = Math.max(
-        0,
-        (currentUser.img_count || 0) - imageNames.length
-      );
-
-      await currentUser.save();
-    }
+            recent: {
+              $filter: {
+                input: { $ifNull: ["$recent", []] },
+                as: "image",
+                cond: {
+                  $not: [
+                    {
+                      $in: [
+                        "$$image.name",
+                        imageNames,
+                      ],
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      ]
+    );
 
     return res.status(StatusCodes.OK).json({
-      message: "Workspace and all associated images deleted successfully.",
+      message:
+        "Workspace and all associated images deleted successfully.",
       deletedImages: imageNames.length,
+      releasedStorageBytes: totalStorageBytes,
+      releasedStorage: formatStorage(totalStorageBytes),
       success: true,
     });
   } catch (error) {
     console.error("Delete workspace error:", error);
 
     return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
-      message: "Unable to delete workspace.",
+      message: error.message || "Unable to delete workspace.",
       success: false,
     });
   }
@@ -427,16 +852,18 @@ router.delete(
         });
       }
 
-      const imageExists = workspace.images.some(
-        (image) => image.name === picName
+      const image = workspace.images.find(
+        (item) => item.name === picName
       );
 
-      if (!imageExists) {
+      if (!image) {
         return res.status(StatusCodes.NOT_FOUND).json({
           message: "Image not found in workspace.",
           success: false,
         });
       }
+
+      const imageSizeBytes = await getImageSizeBytes(image);
 
       // Delete image from S3 first.
       try {
@@ -452,36 +879,72 @@ router.delete(
 
       // Remove image metadata from MongoDB.
       workspace.images = workspace.images.filter(
-        (image) => image.name !== picName
+        (item) => item.name !== picName
       );
 
       await workspace.save();
 
-      // Update user statistics.
-      const currentUser = await user.findById(req.user.id);
+      // Update storage and user statistics.
+      await user.updateOne(
+        { _id: req.user.id },
+        [
+          {
+            $set: {
+              storageUsedBytes: {
+                $max: [
+                  0,
+                  {
+                    $subtract: [
+                      { $ifNull: ["$storageUsedBytes", 0] },
+                      imageSizeBytes,
+                    ],
+                  },
+                ],
+              },
 
-      if (currentUser) {
-        currentUser.recent = (currentUser.recent || []).filter(
-          (image) => image.name !== picName
-        );
+              img_count: {
+                $max: [
+                  0,
+                  {
+                    $subtract: [
+                      { $ifNull: ["$img_count", 0] },
+                      1,
+                    ],
+                  },
+                ],
+              },
 
-        currentUser.img_count = Math.max(
-          0,
-          (currentUser.img_count || 0) - 1
-        );
+              recent: {
+                $filter: {
+                  input: { $ifNull: ["$recent", []] },
+                  as: "image",
+                  cond: {
+                    $ne: ["$$image.name", picName],
+                  },
+                },
+              },
+            },
+          },
+        ]
+      );
 
-        await currentUser.save();
-      }
+      console.log("IMAGE STORAGE RELEASED:", {
+        image: picName,
+        releasedBytes: imageSizeBytes,
+        releasedMB: (imageSizeBytes / MB).toFixed(2),
+      });
 
       return res.status(StatusCodes.OK).json({
         message: "Image and its S3 object deleted successfully.",
+        releasedStorageBytes: imageSizeBytes,
+        releasedStorage: formatStorage(imageSizeBytes),
         success: true,
       });
     } catch (error) {
       console.error("Delete image error:", error);
 
       return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
-        message: "Unable to delete image.",
+        message: error.message || "Unable to delete image.",
         success: false,
       });
     }
@@ -556,7 +1019,7 @@ router.patch("/editWS", authenticateToken, async (req, res) => {
 router.get("/dashboard", authenticateToken, async (req, res) => {
   try {
     const currentUser = await user.findById(req.user.id).select(
-      "username img_count recent"
+      "username img_count recent plan storageLimitBytes storageUsedBytes storageUsageInitialized subscription"
     );
 
     if (!currentUser) {
@@ -572,6 +1035,8 @@ router.get("/dashboard", authenticateToken, async (req, res) => {
 
     const recentImages = [...(currentUser.recent || [])].reverse();
 
+    const storage = getStorageDetails(currentUser);
+
     return res.status(StatusCodes.OK).json({
       message: "Dashboard data retrieved.",
       data: {
@@ -579,6 +1044,26 @@ router.get("/dashboard", authenticateToken, async (req, res) => {
         noOfWS: workspaceCount,
         noOfImg: currentUser.img_count || 0,
         recent: recentImages,
+
+        plan: storage.plan,
+        planName: storage.planName,
+
+        storage: {
+          limitBytes: storage.storageLimitBytes,
+          usedBytes: storage.storageUsedBytes,
+          remainingBytes: storage.storageRemainingBytes,
+
+          limit: storage.storageLimit,
+          used: storage.storageUsed,
+          remaining: storage.storageRemaining,
+
+          usagePercentage: storage.usagePercentage,
+          initialized: storage.storageUsageInitialized,
+        },
+
+        subscription: currentUser.subscription || {
+          status: "inactive",
+        },
       },
       success: true,
     });

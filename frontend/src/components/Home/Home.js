@@ -19,12 +19,16 @@ import {
   LayoutDashboard,
   CheckCircle2,
   HardDrive,
+  Check,
+  Sparkles,
+  LockKeyhole,
 } from "lucide-react";
 
 import "./Home.css";
 
 function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [billingInterval, setBillingInterval] = useState("monthly");
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -69,6 +73,71 @@ function Home() {
     },
   ];
 
+  const plans = [
+    {
+      id: "free",
+      name: "Free",
+      description: "A simple starting point for your image workspace.",
+      monthlyPrice: 0,
+      yearlyPrice: 0,
+      storage: "500 MB",
+      storageDescription: "Personal image storage",
+      features: [
+        "500 MB image storage",
+        "Personal workspace",
+        "Image upload and management",
+        "Organized image library",
+      ],
+      buttonText: "Get started for free",
+      featured: false,
+      label: "START HERE",
+    },
+    {
+      id: "pro",
+      name: "Pro",
+      description: "More room for growing creative collections.",
+      monthlyPrice: 199,
+      yearlyPrice: 1990,
+      storage: "5 GB",
+      storageDescription: "Expanded image storage",
+      features: [
+        "5 GB image storage",
+        "Personal workspace",
+        "Image upload and management",
+        "Organized image library",
+      ],
+      buttonText: "Get Pro",
+      featured: true,
+      label: "MOST POPULAR",
+    },
+    {
+      id: "business",
+      name: "Business",
+      description: "Extra storage capacity for larger libraries.",
+      monthlyPrice: 499,
+      yearlyPrice: 4990,
+      storage: "20 GB",
+      storageDescription: "Larger image storage",
+      features: [
+        "20 GB image storage",
+        "Personal workspace",
+        "Image upload and management",
+        "Organized image library",
+      ],
+      buttonText: "Get Business",
+      featured: false,
+      label: "MORE CAPACITY",
+    },
+  ];
+
+  const formatPrice = (price) =>
+    new Intl.NumberFormat("en-IN", {
+      maximumFractionDigits: 0,
+    }).format(price);
+
+  const getPlanPrice = (plan) =>
+    billingInterval === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
+
   return (
     <div className="op-home" id="top">
       {/* Navigation */}
@@ -97,6 +166,10 @@ function Home() {
 
           <a href="#workflow" onClick={closeMenu}>
             How it works
+          </a>
+
+          <a href="#pricing" onClick={closeMenu}>
+            Pricing
           </a>
 
           <a href="#about" onClick={closeMenu}>
@@ -459,6 +532,140 @@ function Home() {
           </div>
         </section>
 
+        {/* Pricing */}
+        <section className="op-pricing-section" id="pricing">
+          <div className="op-pricing-heading">
+            <span className="op-section-label">03 / SIMPLE, TRANSPARENT PRICING</span>
+
+            <h2>
+              Room to grow.
+              <br />
+              <em>Plans that make sense.</em>
+            </h2>
+
+            <p>
+              Start with the essentials and choose more storage as your
+              visual library grows. No complicated pricing.
+            </p>
+
+            <div className="op-billing-toggle" aria-label="Choose billing interval">
+              <button
+                type="button"
+                className={billingInterval === "monthly" ? "active" : ""}
+                onClick={() => setBillingInterval("monthly")}
+                aria-pressed={billingInterval === "monthly"}
+              >
+                Monthly
+              </button>
+
+              <button
+                type="button"
+                className={billingInterval === "yearly" ? "active" : ""}
+                onClick={() => setBillingInterval("yearly")}
+                aria-pressed={billingInterval === "yearly"}
+              >
+                Yearly <span>Save more</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="op-pricing-grid">
+            {plans.map((plan) => {
+              const price = getPlanPrice(plan);
+
+              return (
+                <article
+                  className={`op-pricing-card ${
+                    plan.featured ? "op-pricing-featured" : ""
+                  }`}
+                  key={plan.id}
+                >
+                  <div className="op-pricing-card-top">
+                    <span className="op-pricing-label">{plan.label}</span>
+
+                    {plan.featured && (
+                      <span className="op-popular-badge">
+                        <Sparkles size={12} />
+                        POPULAR
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="op-pricing-plan-name">
+                    <h3>{plan.name}</h3>
+                    <p>{plan.description}</p>
+                  </div>
+
+                  <div className="op-pricing-price">
+                    <div className="op-price-amount">
+                      <span className="op-currency">₹</span>
+                      <strong>{formatPrice(price)}</strong>
+                    </div>
+
+                    <span className="op-price-period">
+                      {plan.id === "free"
+                        ? "forever"
+                        : billingInterval === "yearly"
+                          ? "per year"
+                          : "per month"}
+                    </span>
+                  </div>
+
+                  {plan.id !== "free" && billingInterval === "yearly" && (
+                    <p className="op-yearly-note">
+                      Equivalent to ₹{formatPrice(price / 12)} per month
+                    </p>
+                  )}
+
+                  <div className="op-pricing-storage">
+                    <div className="op-pricing-storage-icon">
+                      <HardDrive size={18} />
+                    </div>
+
+                    <div>
+                      <strong>{plan.storage}</strong>
+                      <span>{plan.storageDescription}</span>
+                    </div>
+                  </div>
+
+                  <div className="op-pricing-divider" />
+
+                  <div className="op-pricing-features">
+                    <span className="op-pricing-includes">WHAT'S INCLUDED</span>
+
+                    {plan.features.map((feature) => (
+                      <div className="op-pricing-feature" key={feature}>
+                        <Check size={15} />
+                        <span>{feature}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <Link
+                    to="/signup"
+                    className={`op-pricing-button ${
+                      plan.featured ? "op-pricing-button-featured" : ""
+                    }`}
+                  >
+                    {plan.buttonText}
+                    <ArrowUpRight size={17} />
+                  </Link>
+
+                  <span className="op-pricing-footnote">
+                    <LockKeyhole size={11} />
+                    Create an account to get started
+                  </span>
+                </article>
+              );
+            })}
+          </div>
+
+          <p className="op-pricing-disclaimer">
+            Prices are displayed in INR. Subscription checkout and billing
+            management are available after creating an account.
+          </p>
+        </section>
+
         {/* CTA */}
         <section className="op-final-cta">
           <div className="op-cta-decoration" aria-hidden="true">
@@ -469,7 +676,7 @@ function Home() {
           <div className="op-cta-orbit op-cta-orbit-two" />
 
           <span className="op-section-label">
-            03 / MAKE SPACE FOR BETTER WORK
+            04 / MAKE SPACE FOR BETTER WORK
           </span>
 
           <h2>
@@ -515,6 +722,7 @@ function Home() {
         <div className="op-footer-links">
           <a href="#features">Features</a>
           <a href="#workflow">How it works</a>
+          <a href="#pricing">Pricing</a>
           <a href="#about">About</a>
           <Link to="/login">Log in</Link>
           <Link to="/signup">Create account</Link>

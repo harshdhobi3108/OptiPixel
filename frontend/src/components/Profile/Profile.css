@@ -1608,3 +1608,506 @@ button.op-profile-stat-card:hover .op-profile-stat-arrow {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* =========================================
+   OPTIPIXEL — STORAGE & SUBSCRIPTION
+   Editorial Dark Studio / Orange Accent
+========================================= */
+
+.op-profile-plan-panel {
+  min-width: 0;
+  overflow: hidden;
+  padding: 23px;
+  border: 1px solid var(--profile-border);
+  border-radius: 3px;
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(255, 138, 80, 0.055),
+      transparent 34%
+    ),
+    var(--profile-surface);
+}
+
+.op-profile-plan-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid var(--profile-border);
+}
+
+.op-profile-plan-heading h3 {
+  margin: 8px 0 5px;
+  color: var(--profile-text);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+}
+
+.op-profile-plan-heading p {
+  margin: 0;
+  color: var(--profile-muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.op-profile-plan-heading-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 138, 80, 0.22);
+  background: rgba(255, 138, 80, 0.08);
+  color: var(--profile-accent);
+}
+
+/* Current plan */
+
+.op-profile-current-plan {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 19px 0;
+  border-bottom: 1px solid var(--profile-border);
+}
+
+.op-profile-current-plan-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 138, 80, 0.25);
+  background: rgba(255, 138, 80, 0.1);
+  color: var(--profile-accent);
+}
+
+.op-profile-current-plan-details {
+  min-width: 0;
+  flex: 1;
+}
+
+.op-profile-current-plan-details > span {
+  display: block;
+  color: var(--profile-dim);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 1.4px;
+}
+
+.op-profile-current-plan-details h4 {
+  margin: 4px 0 3px;
+  color: var(--profile-text);
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.8px;
+}
+
+.op-profile-current-plan-details p {
+  margin: 0;
+  color: var(--profile-muted);
+  font-size: 9px;
+}
+
+.op-profile-subscription-status {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid rgba(121, 174, 130, 0.23);
+  background: rgba(121, 174, 130, 0.08);
+  color: #91c39a;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.op-profile-subscription-status > span {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.op-profile-subscription-status.op-status-pending {
+  border-color: rgba(235, 180, 95, 0.25);
+  background: rgba(235, 180, 95, 0.08);
+  color: #e6bb75;
+}
+
+.op-profile-subscription-status.op-status-inactive,
+.op-profile-subscription-status.op-status-free {
+  border-color: var(--profile-border);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--profile-muted);
+}
+
+.op-profile-subscription-status.op-status-cancelled,
+.op-profile-subscription-status.op-status-expired,
+.op-profile-subscription-status.op-status-halted,
+.op-profile-subscription-status.op-status-past_due {
+  border-color: rgba(220, 115, 95, 0.25);
+  background: rgba(220, 115, 95, 0.08);
+  color: #e58c79;
+}
+
+/* Storage usage */
+
+.op-profile-storage {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--profile-border);
+}
+
+.op-profile-storage-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.op-profile-storage-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--profile-text);
+}
+
+.op-profile-storage-title svg {
+  color: var(--profile-accent);
+}
+
+.op-profile-storage-title strong {
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.op-profile-storage-percentage {
+  color: var(--profile-accent);
+  font-size: 9px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.op-profile-storage-numbers {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.op-profile-storage-numbers > div {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.op-profile-storage-numbers > div:last-child {
+  justify-content: flex-end;
+}
+
+.op-profile-storage-numbers strong {
+  color: var(--profile-text);
+  font-size: clamp(17px, 2vw, 23px);
+  font-weight: 650;
+  letter-spacing: -0.7px;
+  overflow-wrap: anywhere;
+}
+
+.op-profile-storage-numbers span {
+  color: var(--profile-muted);
+  font-size: 9px;
+}
+
+.op-profile-storage-track {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.035);
+  border-radius: 20px;
+  background: #30302d;
+}
+
+.op-profile-storage-fill {
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #bf6347,
+    #ff9a69
+  );
+  box-shadow: 0 0 12px rgba(255, 138, 80, 0.23);
+  transition: width 0.6s ease;
+}
+
+.op-profile-storage-fill.op-storage-warning {
+  background: linear-gradient(
+    90deg,
+    #c27b38,
+    #e7a34f
+  );
+  box-shadow: 0 0 12px rgba(231, 163, 79, 0.2);
+}
+
+.op-profile-storage-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.op-profile-storage-footer span {
+  color: var(--profile-muted);
+  font-size: 9px;
+}
+
+/* Billing details */
+
+.op-profile-billing-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--profile-border);
+}
+
+.op-profile-billing-item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--profile-border);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.op-profile-billing-icon {
+  width: 33px;
+  height: 33px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 138, 80, 0.09);
+  color: var(--profile-accent);
+}
+
+.op-profile-billing-item > div:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.op-profile-billing-item > div:last-child span {
+  color: var(--profile-dim);
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0.4px;
+}
+
+.op-profile-billing-item > div:last-child strong {
+  color: var(--profile-text);
+  font-size: 10px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+/* Scheduled switch / cancellation */
+
+.op-profile-scheduled-switch {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 15px;
+  padding: 13px;
+  border: 1px solid rgba(230, 187, 117, 0.22);
+  background: rgba(230, 187, 117, 0.055);
+}
+
+.op-profile-scheduled-switch-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(230, 187, 117, 0.1);
+  color: #e6bb75;
+}
+
+.op-profile-scheduled-switch > div:last-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.op-profile-scheduled-switch > div:last-child > strong {
+  display: block;
+  color: #e6bb75;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.op-profile-scheduled-switch p {
+  margin: 6px 0 0;
+  color: var(--profile-muted);
+  font-size: 9px;
+  line-height: 1.7;
+}
+
+.op-profile-scheduled-switch p strong {
+  color: var(--profile-text);
+}
+
+/* Manage plan */
+
+.op-profile-plan-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 19px;
+}
+
+.op-profile-plan-action > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.op-profile-plan-action > div > span {
+  color: var(--profile-accent);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 1.2px;
+}
+
+.op-profile-plan-action p {
+  margin: 5px 0 0;
+  color: var(--profile-muted);
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.op-profile-plan-action button {
+  min-height: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 13px;
+  border: 1px solid rgba(255, 138, 80, 0.4);
+  background: var(--profile-accent);
+  color: #211711;
+  font-size: 9px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.op-profile-plan-action button:hover {
+  transform: translateY(-2px);
+  background: #ffa16f;
+  box-shadow: 0 7px 20px rgba(255, 138, 80, 0.14);
+}
+
+/* -----------------------------------------
+   RESPONSIVE — STORAGE / SUBSCRIPTION
+----------------------------------------- */
+
+@media (max-width: 1100px) {
+  .op-profile-plan-panel {
+    padding: 19px;
+  }
+
+  .op-profile-billing-item {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .op-profile-plan-panel {
+    padding: 17px;
+  }
+
+  .op-profile-plan-heading h3 {
+    font-size: 17px;
+  }
+
+  .op-profile-current-plan {
+    gap: 10px;
+  }
+
+  .op-profile-current-plan-icon {
+    width: 39px;
+    height: 39px;
+  }
+
+  .op-profile-current-plan-details h4 {
+    font-size: 19px;
+  }
+
+  .op-profile-subscription-status {
+    padding: 6px 8px;
+    font-size: 7px;
+  }
+
+  .op-profile-storage-numbers strong {
+    font-size: 18px;
+  }
+
+  .op-profile-billing-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .op-profile-plan-action {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .op-profile-plan-action button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 390px) {
+  .op-profile-plan-panel {
+    padding: 14px;
+  }
+
+  .op-profile-current-plan {
+    flex-wrap: wrap;
+  }
+
+  .op-profile-subscription-status {
+    margin-left: 49px;
+  }
+
+  .op-profile-storage-heading {
+    align-items: flex-start;
+  }
+
+  .op-profile-storage-numbers strong {
+    font-size: 16px;
+  }
+
+  .op-profile-storage-footer span {
+    font-size: 8px;
+  }
+
+  .op-profile-scheduled-switch {
+    padding: 10px;
+  }
+}

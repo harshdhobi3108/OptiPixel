@@ -18,6 +18,8 @@ const userRoutes = require("./routes/user.routes");
 const loadRoutes = require("./routes/load.routes");
 const picRoutes = require("./routes/pics.routes");
 const verifyRoutes = require("./routes/verify.routes");
+const subscriptionRoutes = require("./routes/subscription.routes");
+const subscriptionWebhookRoutes = require("./routes/subscriptionWebhook.routes");
 
 // ---------------------------------------------
 // FRONTEND CORS CONFIGURATION
@@ -31,13 +33,12 @@ const allowedOrigins = (
   .filter(Boolean);
 
 // ---------------------------------------------
-// GLOBAL MIDDLEWARE
+// CORS MIDDLEWARE
 // ---------------------------------------------
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests without an Origin header (e.g. server-to-server).
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
@@ -49,6 +50,21 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
+
+// ---------------------------------------------
+// RAZORPAY WEBHOOK
+// IMPORTANT: MUST BE BEFORE express.json()
+// ---------------------------------------------
+
+app.use(
+  "/subscriptions/webhook",
+  express.raw({ type: "application/json" }),
+  subscriptionWebhookRoutes
+);
+
+// ---------------------------------------------
+// GLOBAL MIDDLEWARE
+// ---------------------------------------------
 
 app.use(express.json());
 app.use(cookieParser());
@@ -62,6 +78,7 @@ app.use("/", userRoutes);
 app.use("/load", loadRoutes);
 app.use("/pic", picRoutes);
 app.use("/verify", verifyRoutes);
+app.use("/subscriptions", subscriptionRoutes);
 
 // ---------------------------------------------
 // HEALTH CHECK
@@ -71,9 +88,10 @@ app.get("/health", (req, res) => {
   res.status(200).json({
     success: true,
     message: "OptiPixel backend is running.",
-    database: mongoose.connection.readyState === 1
-      ? "connected"
-      : "disconnected",
+    database:
+      mongoose.connection.readyState === 1
+        ? "connected"
+        : "disconnected",
   });
 });
 
@@ -113,6 +131,12 @@ const run = async () => {
       );
     }
 
+    if (!process.env.RAZORPAY_WEBHOOK_SECRET) {
+      console.warn(
+        "RAZORPAY_WEBHOOK_SECRET is missing. Webhook verification will fail."
+      );
+    }
+
     await mongoose.connect(process.env.MONGODB_URI);
 
     console.log("MongoDB connected successfully");
@@ -120,6 +144,7 @@ const run = async () => {
     app.listen(PORT, () => {
       console.log(`Server listening on port ${PORT}`);
       console.log("Allowed frontend origins:", allowedOrigins);
+      console.log("Razorpay webhook route registered.");
     });
   } catch (error) {
     console.error("Backend startup failed:", error.message);
