@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowDown,
@@ -17,7 +18,6 @@ import {
   Grid2X2,
   LayoutDashboard,
   CheckCircle2,
-  Plus,
   HardDrive,
 } from "lucide-react";
 
@@ -27,6 +27,20 @@ function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        closeMenu();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   const features = [
     {
@@ -56,7 +70,7 @@ function Home() {
   ];
 
   return (
-    <div className="op-home">
+    <div className="op-home" id="top">
       {/* Navigation */}
       <header className="op-home-header">
         <Link to="/" className="op-home-brand" onClick={closeMenu}>
@@ -66,21 +80,25 @@ function Home() {
             <span />
             <span />
           </span>
+
           <span className="op-brand-wordmark">
             opti<span>pixel</span>
           </span>
         </Link>
 
         <nav
+          id="op-main-navigation"
           className={`op-home-nav ${menuOpen ? "op-nav-open" : ""}`}
           aria-label="Main navigation"
         >
           <a href="#features" onClick={closeMenu}>
             Features
           </a>
+
           <a href="#workflow" onClick={closeMenu}>
             How it works
           </a>
+
           <a href="#about" onClick={closeMenu}>
             About
           </a>
@@ -89,6 +107,7 @@ function Home() {
             <Link to="/login" onClick={closeMenu}>
               Log in
             </Link>
+
             <Link to="/signup" onClick={closeMenu}>
               Get started <ArrowUpRight size={16} />
             </Link>
@@ -99,6 +118,7 @@ function Home() {
           <Link to="/login" className="op-login-link">
             Log in
           </Link>
+
           <Link to="/signup" className="op-header-cta">
             Get started <ArrowUpRight size={16} />
           </Link>
@@ -109,6 +129,7 @@ function Home() {
           type="button"
           aria-label={menuOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={menuOpen}
+          aria-controls="op-main-navigation"
           onClick={() => setMenuOpen((current) => !current)}
         >
           {menuOpen ? <X size={21} /> : <Menu size={21} />}
@@ -201,6 +222,7 @@ function Home() {
                   <div className="op-storage-track">
                     <span />
                   </div>
+
                   <small>Workspace library</small>
                 </aside>
 
@@ -237,6 +259,7 @@ function Home() {
                         <span>RECENT COLLECTION</span>
                         <strong>Selected visuals</strong>
                       </div>
+
                       <span className="op-collection-count">04 ASSETS</span>
                     </div>
 
@@ -269,6 +292,7 @@ function Home() {
                       <CheckCircle2 size={13} />
                       <span>Workspace ready</span>
                     </div>
+
                     <span>OPTIPIXEL / LIBRARY</span>
                   </div>
                 </div>
@@ -279,10 +303,12 @@ function Home() {
               <span className="op-float-icon">
                 <FolderOpen size={17} />
               </span>
+
               <span>
                 <strong>My workspace</strong>
                 <small>Your images, organized</small>
               </span>
+
               <CheckCircle2 size={15} />
             </div>
 
@@ -290,6 +316,7 @@ function Home() {
               <span className="op-upload-icon">
                 <UploadCloud size={17} />
               </span>
+
               <span>
                 <strong>Made for your workflow</strong>
                 <small>Upload · Organize · Access</small>
@@ -325,6 +352,7 @@ function Home() {
           <div className="op-section-heading">
             <div>
               <span className="op-section-label">01 / THE PLATFORM</span>
+
               <h2>
                 Everything in place.
                 <br />
@@ -393,9 +421,7 @@ function Home() {
 
               <div className="op-step-content">
                 <h3>Upload your images</h3>
-                <p>
-                  Bring your visual files into one convenient place.
-                </p>
+                <p>Bring your visual files into one convenient place.</p>
               </div>
 
               <ArrowRight className="op-step-arrow" />
@@ -410,9 +436,7 @@ function Home() {
 
               <div className="op-step-content">
                 <h3>Organize your workspace</h3>
-                <p>
-                  Create workspaces and keep your collections structured.
-                </p>
+                <p>Create workspaces and keep your collections structured.</p>
               </div>
 
               <ArrowRight className="op-step-arrow" />
@@ -427,9 +451,7 @@ function Home() {
 
               <div className="op-step-content">
                 <h3>Access and manage</h3>
-                <p>
-                  Find your images and manage your library when you need it.
-                </p>
+                <p>Find your images and manage your library when you need it.</p>
               </div>
 
               <ArrowRight className="op-step-arrow" />
@@ -481,6 +503,7 @@ function Home() {
               <span />
               <span />
             </span>
+
             <span className="op-brand-wordmark">
               opti<span>pixel</span>
             </span>
@@ -500,10 +523,14 @@ function Home() {
         <div className="op-footer-bottom">
           <span>© {new Date().getFullYear()} OPTIPIXEL</span>
           <span>MADE FOR A CLEARER CREATIVE WORKFLOW</span>
-          <a href="#top" onClick={(event) => {
-            event.preventDefault();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}>
+
+          <a
+            href="#top"
+            onClick={(event) => {
+              event.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
             BACK TO TOP <ArrowUpRight size={13} />
           </a>
         </div>

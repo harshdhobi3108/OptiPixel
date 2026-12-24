@@ -21,7 +21,8 @@
   min-height: 100vh;
   min-height: 100svh;
   padding: 30px;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: auto;
   isolation: isolate;
   background: var(--auth-bg);
   color: var(--auth-cream);
@@ -44,6 +45,10 @@
   outline: 2px solid var(--auth-orange);
   outline-offset: 3px;
 }
+
+/* =========================================================
+   BACKGROUND
+========================================================= */
 
 .auth-background-glow {
   position: absolute;
@@ -77,6 +82,8 @@
   left: 50%;
   width: 850px;
   height: 850px;
+  max-width: 100vw;
+  max-height: 100vw;
   border: 1px solid rgba(255, 136, 75, 0.045);
   border-radius: 50%;
   pointer-events: none;
@@ -91,7 +98,7 @@
 .auth-shell {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(440px, 0.95fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   width: min(1320px, 100%);
   min-height: 790px;
   overflow: hidden;
@@ -329,7 +336,7 @@
   margin: 26px 0 19px;
   color: #f7f2e9;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(54px, 5.4vw, 76px);
+  font-size: clamp(46px, 5.4vw, 76px);
   font-weight: 400;
   line-height: 0.99;
   letter-spacing: -0.07em;
@@ -394,7 +401,7 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 370px;
+  width: min(370px, 90%);
   height: 120px;
   border: 1px solid rgba(255, 145, 87, 0.65);
   border-radius: 50%;
@@ -406,7 +413,7 @@
 }
 
 .auth-orbit-two {
-  width: 320px;
+  width: min(320px, 80%);
   height: 175px;
   border-color: rgba(255, 145, 87, 0.2);
   transform: translate(-50%, -50%) rotate(48deg);
@@ -513,7 +520,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 26px;
+  gap: 20px 26px;
   padding-top: 23px;
   border-top: 1px solid rgba(245, 241, 233, 0.12);
 }
@@ -537,6 +544,7 @@
 }
 
 .auth-feature svg {
+  flex-shrink: 0;
   color: var(--auth-orange);
 }
 
@@ -620,6 +628,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 32px;
   padding: 0;
   border: 0;
   background: none;
@@ -688,10 +697,11 @@
   margin: 0;
   color: var(--auth-cream);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(45px, 4vw, 57px);
+  font-size: clamp(42px, 4vw, 57px);
   font-weight: 400;
   line-height: 0.99;
   letter-spacing: -0.065em;
+  overflow-wrap: break-word;
 }
 
 .auth-heading h2 em {
@@ -716,6 +726,7 @@
   display: flex;
   flex-direction: column;
   gap: 19px;
+  min-width: 0;
 }
 
 .auth-field {
@@ -764,6 +775,7 @@
   display: flex;
   align-items: center;
   width: 100%;
+  min-width: 0;
   height: 54px;
   gap: 12px;
   padding: 0 16px;
@@ -837,8 +849,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -861,6 +873,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
 }
 
 /* =========================================================
@@ -985,6 +998,8 @@
   justify-content: center;
   width: 100%;
   min-height: 44px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .auth-google > div {
@@ -1025,6 +1040,7 @@
   border-radius: 4px;
   font-size: 11px;
   line-height: 1.65;
+  overflow-wrap: anywhere;
   animation: auth-message-enter 0.3s ease both;
 }
 
@@ -1069,6 +1085,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 32px;
   padding: 0;
   border: none;
   background: transparent;
@@ -1117,7 +1134,7 @@
 }
 
 .auth-signup-wrap .auth-heading h2 {
-  font-size: clamp(40px, 3.7vw, 49px);
+  font-size: clamp(38px, 3.7vw, 49px);
 }
 
 .auth-signup-wrap .auth-form {
@@ -1314,7 +1331,7 @@
   }
 
   .auth-shell {
-    grid-template-columns: minmax(0, 0.95fr) minmax(400px, 1.05fr);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     min-height: 740px;
   }
 
@@ -1327,7 +1344,7 @@
   }
 
   .auth-visual-main h1 {
-    font-size: 58px;
+    font-size: clamp(44px, 5vw, 58px);
   }
 
   .auth-artwork {
@@ -1369,6 +1386,15 @@
     padding: 30px 25px 25px;
   }
 
+  .auth-brand {
+    gap: 9px;
+  }
+
+  .auth-brand-symbol {
+    width: 38px;
+    height: 38px;
+  }
+
   .auth-brand-copy strong {
     font-size: 18px;
   }
@@ -1378,7 +1404,7 @@
   }
 
   .auth-visual-main h1 {
-    font-size: 49px;
+    font-size: clamp(38px, 5.5vw, 49px);
   }
 
   .auth-visual-description {
@@ -1420,7 +1446,11 @@
   }
 
   .auth-signup-wrap .auth-heading h2 {
-    font-size: 41px;
+    font-size: 39px;
+  }
+
+  .auth-form {
+    gap: 16px;
   }
 }
 
@@ -1433,7 +1463,7 @@
     display: block;
     min-height: 100svh;
     padding: 0;
-    overflow-x: hidden;
+    overflow-x: clip;
     overflow-y: auto;
   }
 
@@ -1457,7 +1487,7 @@
     flex: 1;
     min-height: 100svh;
     justify-content: flex-start;
-    padding: 25px 25px 85px;
+    padding: 25px 25px 100px;
     background:
       radial-gradient(
         ellipse at 100% 0%,
@@ -1473,7 +1503,7 @@
     right: auto;
     left: auto;
     justify-content: space-between;
-    min-height: 25px;
+    min-height: 32px;
     margin-bottom: 30px;
   }
 
@@ -1501,11 +1531,11 @@
   }
 
   .auth-heading h2 {
-    font-size: clamp(46px, 11vw, 57px);
+    font-size: clamp(43px, 11vw, 57px);
   }
 
   .auth-signup-wrap .auth-heading h2 {
-    font-size: clamp(42px, 10vw, 50px);
+    font-size: clamp(39px, 10vw, 50px);
   }
 
   .auth-heading > p {
@@ -1551,11 +1581,11 @@
   }
 
   .auth-heading h2 {
-    font-size: 45px;
+    font-size: 43px;
   }
 
   .auth-signup-wrap .auth-heading h2 {
-    font-size: 40px;
+    font-size: 38px;
   }
 
   .auth-name-row {
@@ -1588,6 +1618,50 @@
   .auth-home-link {
     gap: 5px;
     font-size: 7px;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE — VERY SMALL DEVICES
+========================================================= */
+
+@media (max-width: 340px) {
+  .auth-form-panel {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .auth-topline {
+    gap: 8px;
+  }
+
+  .auth-top-switch {
+    gap: 5px;
+    font-size: 9px;
+  }
+
+  .auth-home-link {
+    font-size: 7px;
+  }
+
+  .auth-heading h2 {
+    font-size: 39px;
+  }
+
+  .auth-signup-wrap .auth-heading h2 {
+    font-size: 35px;
+  }
+
+  .auth-input-wrap {
+    gap: 9px;
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .auth-panel-footer {
+    right: 15px;
+    left: 15px;
+    font-size: 6px;
   }
 }
 
