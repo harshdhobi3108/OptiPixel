@@ -16,15 +16,28 @@ import ArrowOutwardRoundedIcon from "@mui/icons-material/ArrowOutwardRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import WorkspacesOutlinedIcon from "@mui/icons-material/WorkspacesOutlined";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import LockOpenOutlinedIcon from "@mui/icons-material/LockOpenOutlined";
+
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:4000"
+).replace(/\/+$/, "");
 
 const WorkspaceUser = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
   const [workspaceDetails, setWorkspaceDetails] = useState([]);
+
   const [showModel, setShowModel] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState(null);
   const [error, setError] = useState("");
+
+  // =========================================
+  // FETCH WORKSPACES
+  // =========================================
 
   const fetchWorkspaces = useCallback(async (isRefresh = false) => {
     try {
@@ -37,12 +50,21 @@ const WorkspaceUser = () => {
       setError("");
 
       const response = await axios.get(
-        "http://localhost:4000/pic/workspace",
+        `${API_URL}/pic/workspace`,
         { withCredentials: true }
       );
 
       const workspaces = response.data?.data;
-      setWorkspaceDetails(Array.isArray(workspaces) ? workspaces : []);
+
+      setWorkspaceDetails(
+        Array.isArray(workspaces)
+          ? workspaces.map((workspace) => ({
+              ...workspace,
+              isLocked: Boolean(workspace.isLocked),
+              imageCount: Number(workspace.imageCount) || 0,
+            }))
+          : []
+      );
     } catch (err) {
       console.error("Failed to fetch workspaces:", err);
 
@@ -59,6 +81,10 @@ const WorkspaceUser = () => {
   useEffect(() => {
     fetchWorkspaces();
   }, [fetchWorkspaces]);
+
+  // =========================================
+  // DROPDOWN
+  // =========================================
 
   const closeDropdown = () => {
     setShowDropdown(false);
@@ -77,15 +103,44 @@ const WorkspaceUser = () => {
 
   useEffect(() => {
     const handleClickOutside = (event) => {
+      if (!showDropdown) return;
+
+      const target = event.target;
+
+      // Do not close the workspace dropdown when interacting
+      // with a modal rendered through createPortal().
+      const clickedInsideProtectionModal = target.closest(
+        ".workspace-protection-modal"
+      );
+
+      const clickedInsideEditModal = target.closest(
+        ".dropdown-edit-modal"
+      );
+
+      const clickedInsideWorkspaceActions = target.closest(
+        ".workspace-card-actions"
+      );
+
       if (
-        showDropdown &&
-        !event.target.closest(".workspace-card-actions")
+        clickedInsideProtectionModal ||
+        clickedInsideEditModal ||
+        clickedInsideWorkspaceActions
       ) {
-        closeDropdown();
+        return;
       }
+
+      closeDropdown();
     };
 
     const handleEscape = (event) => {
+      // Let the active portal modal handle Escape itself.
+      if (
+        event.target.closest?.(".workspace-protection-modal") ||
+        event.target.closest?.(".dropdown-edit-modal")
+      ) {
+        return;
+      }
+
       if (event.key === "Escape") {
         closeDropdown();
         setShowModel(false);
@@ -101,6 +156,10 @@ const WorkspaceUser = () => {
     };
   }, [showDropdown]);
 
+  // =========================================
+  // UPDATE WORKSPACE NAME
+  // =========================================
+
   const updateWorkspaceName = (oldName, newName) => {
     setWorkspaceDetails((previous) =>
       previous.map((workspace) =>
@@ -113,8 +172,33 @@ const WorkspaceUser = () => {
     closeDropdown();
   };
 
+  // =========================================
+  // UPDATE WORKSPACE PROTECTION
+  // =========================================
+
+  const handleWorkspaceProtectionChange = useCallback(
+    (workspaceName, locked) => {
+      setWorkspaceDetails((previous) =>
+        previous.map((workspace) =>
+          workspace.name === workspaceName
+            ? {
+                ...workspace,
+                isLocked: Boolean(locked),
+              }
+            : workspace
+        )
+      );
+    },
+    []
+  );
+
+  // =========================================
+  // CREATE WORKSPACE
+  // =========================================
+
   const addNewWorkspace = (name) => {
     const trimmedName = name?.trim();
+
     if (!trimmedName) return;
 
     setWorkspaceDetails((previous) => {
@@ -124,11 +208,22 @@ const WorkspaceUser = () => {
 
       if (alreadyExists) return previous;
 
-      return [...previous, { name: trimmedName, images: [] }];
+      return [
+        ...previous,
+        {
+          name: trimmedName,
+          isLocked: false,
+          imageCount: 0,
+        },
+      ];
     });
 
     setShowModel(false);
   };
+
+  // =========================================
+  // DELETE WORKSPACE
+  // =========================================
 
   const removeWorkspace = (name) => {
     setWorkspaceDetails((previous) =>
@@ -137,6 +232,10 @@ const WorkspaceUser = () => {
 
     closeDropdown();
   };
+
+  // =========================================
+  // MODALS
+  // =========================================
 
   const openCreateModal = () => {
     closeDropdown();
@@ -147,19 +246,29 @@ const WorkspaceUser = () => {
     setShowModel(false);
   };
 
+  // =========================================
+  // STATISTICS
+  // =========================================
+
   const totalImages = workspaceDetails.reduce(
     (total, workspace) =>
-      total +
-      (Array.isArray(workspace.images) ? workspace.images.length : 0),
+      total + (Number(workspace.imageCount) || 0),
     0
   );
+
+  const lockedWorkspaceCount = workspaceDetails.filter(
+    (workspace) => workspace.isLocked
+  ).length;
+
+  // =========================================
+  // WORKSPACE CARD
+  // =========================================
 
   const renderWorkspaceCard = (workspace, index) => {
     const workspaceName = workspace.name;
 
-    const imageCount = Array.isArray(workspace.images)
-      ? workspace.images.length
-      : 0;
+    const imageCount = Number(workspace.imageCount) || 0;
+    const isLocked = Boolean(workspace.isLocked);
 
     const isDropdownOpen =
       showDropdown && selectedWorkspaceId === workspaceName;
@@ -168,8 +277,10 @@ const WorkspaceUser = () => {
 
     return (
       <article
-        key={workspaceName}
-        className={`workspace-box workspace-card workspace-card-${index % 3}`}
+        key={workspace._id || workspaceName}
+        className={`workspace-box workspace-card workspace-card-${index % 3} ${
+          isLocked ? "workspace-card-locked" : ""
+        }`}
         style={{ "--workspace-index": index }}
       >
         <div className="workspace-card-top">
@@ -194,6 +305,9 @@ const WorkspaceUser = () => {
                 workspaceDetails={workspace}
                 updateWorkspaceName={updateWorkspaceName}
                 removeWorkspace={removeWorkspace}
+                onWorkspaceProtectionChange={
+                  handleWorkspaceProtectionChange
+                }
               />
             )}
           </div>
@@ -205,19 +319,52 @@ const WorkspaceUser = () => {
         >
           <div className="workspace-card-visual">
             <div className="workspace-card-visual-ring" />
+
             <div className="workspace-card-visual-inner">
               <FolderOpenOutlinedIcon />
             </div>
+
             <span className="workspace-card-visual-index">
               {cardNumber}
+            </span>
+
+            <span
+              className={`workspace-lock-indicator ${
+                isLocked ? "is-locked" : "is-unlocked"
+              }`}
+              title={
+                isLocked
+                  ? "Password protected workspace"
+                  : "Workspace is not password protected"
+              }
+              aria-label={
+                isLocked
+                  ? "Password protected"
+                  : "Not password protected"
+              }
+            >
+              {isLocked ? (
+                <LockOutlinedIcon />
+              ) : (
+                <LockOpenOutlinedIcon />
+              )}
             </span>
           </div>
 
           <div className="workspace-card-content">
             <div>
-              <span className="workspace-card-kicker">
-                CREATIVE COLLECTION
-              </span>
+              <div className="workspace-card-kicker-row">
+                <span className="workspace-card-kicker">
+                  CREATIVE COLLECTION
+                </span>
+
+                {isLocked && (
+                  <span className="workspace-protected-label">
+                    <LockOutlinedIcon />
+                    PROTECTED
+                  </span>
+                )}
+              </div>
 
               <h2 title={workspaceName}>{workspaceName}</h2>
 
@@ -229,6 +376,7 @@ const WorkspaceUser = () => {
             <div className="workspace-card-footer">
               <div className="workspace-image-count">
                 <CollectionsOutlinedIcon />
+
                 <span>
                   {imageCount} {imageCount === 1 ? "Image" : "Images"}
                 </span>
@@ -244,6 +392,10 @@ const WorkspaceUser = () => {
     );
   };
 
+  // =========================================
+  // LOADING SKELETONS
+  // =========================================
+
   const renderSkeletons = () =>
     Array.from({ length: 4 }).map((_, index) => (
       <div
@@ -254,12 +406,17 @@ const WorkspaceUser = () => {
           <div className="workspace-skeleton-label" />
           <div className="workspace-skeleton-menu" />
         </div>
+
         <div className="workspace-skeleton-visual" />
         <div className="workspace-skeleton-title" />
         <div className="workspace-skeleton-description" />
         <div className="workspace-skeleton-footer" />
       </div>
     ));
+
+  // =========================================
+  // RENDER
+  // =========================================
 
   return (
     <div className="workspace-page">
@@ -268,9 +425,14 @@ const WorkspaceUser = () => {
           <div className="workspace-page-heading">
             <div className="workspace-page-eyebrow">
               <WorkspacesOutlinedIcon />
+
               <span>THE CREATIVE LIBRARY</span>
+
               <span className="workspace-eyebrow-line" />
-              <span className="workspace-eyebrow-edition">VOL. 01</span>
+
+              <span className="workspace-eyebrow-edition">
+                VOL. 01
+              </span>
             </div>
 
             <h1>
@@ -297,6 +459,7 @@ const WorkspaceUser = () => {
               <RefreshRoundedIcon
                 className={isRefreshing ? "workspace-refreshing" : ""}
               />
+
               <span>Refresh</span>
             </button>
 
@@ -306,7 +469,9 @@ const WorkspaceUser = () => {
               onClick={openCreateModal}
             >
               <AddRoundedIcon />
+
               <span>New workspace</span>
+
               <ArrowOutwardRoundedIcon className="workspace-create-arrow" />
             </button>
           </div>
@@ -321,8 +486,11 @@ const WorkspaceUser = () => {
           <div className="workspace-intro-stats">
             <div>
               <span className="workspace-stat-number">
-                {isLoading ? "—" : String(workspaceDetails.length).padStart(2, "0")}
+                {isLoading
+                  ? "—"
+                  : String(workspaceDetails.length).padStart(2, "0")}
               </span>
+
               <span className="workspace-stat-label">SPACES</span>
             </div>
 
@@ -330,9 +498,24 @@ const WorkspaceUser = () => {
 
             <div>
               <span className="workspace-stat-number">
-                {isLoading ? "—" : String(totalImages).padStart(2, "0")}
+                {isLoading
+                  ? "—"
+                  : String(totalImages).padStart(2, "0")}
               </span>
+
               <span className="workspace-stat-label">IMAGES</span>
+            </div>
+
+            <span className="workspace-stat-divider" />
+
+            <div>
+              <span className="workspace-stat-number">
+                {isLoading
+                  ? "—"
+                  : String(lockedWorkspaceCount).padStart(2, "0")}
+              </span>
+
+              <span className="workspace-stat-label">PROTECTED</span>
             </div>
           </div>
         </section>
@@ -343,16 +526,17 @@ const WorkspaceUser = () => {
               <span className="workspace-section-eyebrow">
                 YOUR COLLECTIONS / 01
               </span>
-              <h2>All workspaces<span>.</span></h2>
+
+              <h2>
+                All workspaces<span>.</span>
+              </h2>
             </div>
 
             <p>
               {isLoading
                 ? "Gathering your creative spaces..."
                 : `${workspaceDetails.length} ${
-                    workspaceDetails.length === 1
-                      ? "space"
-                      : "spaces"
+                    workspaceDetails.length === 1 ? "space" : "spaces"
                   } in your library`}
             </p>
           </div>
@@ -360,7 +544,11 @@ const WorkspaceUser = () => {
           {error && !isLoading && (
             <div className="workspace-error" role="alert">
               <p>{error}</p>
-              <button type="button" onClick={() => fetchWorkspaces()}>
+
+              <button
+                type="button"
+                onClick={() => fetchWorkspaces()}
+              >
                 <RefreshRoundedIcon />
                 Try again
               </button>
@@ -368,7 +556,9 @@ const WorkspaceUser = () => {
           )}
 
           {isLoading ? (
-            <div className="workspace-grid">{renderSkeletons()}</div>
+            <div className="workspace-grid">
+              {renderSkeletons()}
+            </div>
           ) : !error && workspaceDetails.length === 0 ? (
             <div className="workspace-empty-state">
               <div className="workspace-empty-art">
@@ -383,8 +573,8 @@ const WorkspaceUser = () => {
               <h3>Nothing here. Yet.</h3>
 
               <p>
-                Start with a new workspace. Give your next idea a place to
-                grow, collect and take shape.
+                Start with a new workspace. Give your next idea a place
+                to grow, collect and take shape.
               </p>
 
               <button
@@ -416,7 +606,11 @@ const WorkspaceUser = () => {
                       <AddRoundedIcon />
                     </span>
 
-                    <h3>Make room<br /><em>for something new.</em></h3>
+                    <h3>
+                      Make room
+                      <br />
+                      <em>for something new.</em>
+                    </h3>
 
                     <p>
                       Start another collection and give your next idea

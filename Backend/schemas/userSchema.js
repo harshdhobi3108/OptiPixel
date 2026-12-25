@@ -79,6 +79,19 @@ const UserSchema = new mongoose.Schema(
     },
 
     // ---------------------------------------------
+    // WORKSPACE UNLOCK SESSION VERSION
+    //
+    // Incremented during logout to invalidate every
+    // previously issued workspace unlock token.
+    // ---------------------------------------------
+
+    workspaceUnlockVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    // ---------------------------------------------
     // CURRENT PLAN AND STORAGE
     // ---------------------------------------------
 
@@ -188,9 +201,6 @@ const UserSchema = new mongoose.Schema(
 
       // ---------------------------------------------
       // SCHEDULED PLAN SWITCH
-      //
-      // The existing plan remains active until Razorpay
-      // confirms that the old subscription has ended.
       // ---------------------------------------------
 
       scheduledSwitch: {

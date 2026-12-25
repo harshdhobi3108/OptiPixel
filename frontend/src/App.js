@@ -1,12 +1,19 @@
 
-import React, { useContext } from "react";
+import React, {
+  useContext,
+  useEffect,
+  useRef,
+} from "react";
 
 import {
   BrowserRouter,
   Navigate,
   Route,
   Routes,
+  useLocation,
 } from "react-router-dom";
+
+import axios from "axios";
 
 import Navbar from "./components/Navbar/Navbar";
 import Dashboard from "./components/Dashboard/Dashboard";
@@ -20,7 +27,104 @@ import Home from "./components/Home/Home";
 
 import { AuthContext } from "./context/AuthContext";
 
-// Authentication loading screen
+// ---------------------------------------------
+// API CONFIGURATION
+// ---------------------------------------------
+
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:4000"
+).replace(/\/+$/, "");
+
+// ---------------------------------------------
+// WORKSPACE ROUTE LOCK OBSERVER
+// ---------------------------------------------
+
+function WorkspaceRouteLockObserver() {
+  const location = useLocation();
+  const previousPathRef = useRef(null);
+
+  useEffect(() => {
+    const currentPath = location.pathname;
+    const previousPath = previousPathRef.current;
+
+    // Store the initial route.
+    // This also ensures a browser refresh does not trigger a lock.
+    if (previousPath === null) {
+      previousPathRef.current = currentPath;
+      return;
+    }
+
+    // Update the previous route immediately.
+    previousPathRef.current = currentPath;
+
+    // Match workspace detail routes:
+    // /workspace-user/:WSname
+    const workspaceRoutePattern = /^\/workspace-user\/([^/]+)\/?$/;
+
+    const previousMatch = previousPath.match(
+      workspaceRoutePattern
+    );
+
+    // No previous workspace detail route means nothing to lock.
+    if (!previousMatch) {
+      return;
+    }
+
+    // Navigating within the same workspace should not lock it.
+    const previousWorkspaceName = decodeURIComponent(
+      previousMatch[1]
+    );
+
+    const currentMatch = currentPath.match(
+      workspaceRoutePattern
+    );
+
+    const currentWorkspaceName = currentMatch
+      ? decodeURIComponent(currentMatch[1])
+      : null;
+
+    if (
+      currentWorkspaceName &&
+      currentWorkspaceName === previousWorkspaceName
+    ) {
+      return;
+    }
+
+    // Lock only the workspace being left.
+    // This does not run on a full page refresh.
+    const lockPreviousWorkspace = async () => {
+      try {
+        await axios.post(
+          `${API_URL}/pic/workspace/${encodeURIComponent(
+            previousWorkspaceName
+          )}/lock`,
+          {},
+          {
+            withCredentials: true,
+          }
+        );
+      } catch (error) {
+        // Logout may already have invalidated the session.
+        // The server-side unlock version handles that case.
+        if (error.response?.status !== 401) {
+          console.error(
+            "Unable to lock previous workspace:",
+            error.response?.data?.message || error.message
+          );
+        }
+      }
+    };
+
+    lockPreviousWorkspace();
+  }, [location.pathname]);
+
+  return null;
+}
+
+// ---------------------------------------------
+// AUTHENTICATION LOADING SCREEN
+// ---------------------------------------------
+
 function AuthLoading() {
   return (
     <div
@@ -71,16 +175,20 @@ function AuthLoading() {
   );
 }
 
-// Protected application routes
-function ProtectedApp() {
-  const { isLoggedIn, isCheckingAuth } = useContext(AuthContext);
+// ---------------------------------------------
+// PROTECTED APPLICATION ROUTES
+// ---------------------------------------------
 
-  // Wait until backend authentication verification finishes.
+function ProtectedApp() {
+  const {
+    isLoggedIn,
+    isCheckingAuth,
+  } = useContext(AuthContext);
+
   if (isCheckingAuth) {
     return <AuthLoading />;
   }
 
-  // Redirect only after verification confirms user is logged out.
   if (!isLoggedIn) {
     return <Navigate to="/login" replace />;
   }
@@ -91,11 +199,20 @@ function ProtectedApp() {
 
       <main className="op-main-content">
         <Routes>
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route
+            path="/dashboard"
+            element={<Dashboard />}
+          />
 
-          <Route path="/about-us" element={<AboutUs />} />
+          <Route
+            path="/about-us"
+            element={<AboutUs />}
+          />
 
-          <Route path="/profile" element={<Profile />} />
+          <Route
+            path="/profile"
+            element={<Profile />}
+          />
 
           <Route
             path="/workspace-user"
@@ -109,7 +226,9 @@ function ProtectedApp() {
 
           <Route
             path="*"
-            element={<Navigate to="/dashboard" replace />}
+            element={
+              <Navigate to="/dashboard" replace />
+            }
           />
         </Routes>
       </main>
@@ -117,16 +236,23 @@ function ProtectedApp() {
   );
 }
 
-// Public and authentication routes
+// ---------------------------------------------
+// PUBLIC AND AUTHENTICATION ROUTES
+// ---------------------------------------------
+
 function AppContent() {
-  const { isLoggedIn, isCheckingAuth } = useContext(AuthContext);
+  const {
+    isLoggedIn,
+    isCheckingAuth,
+  } = useContext(AuthContext);
 
   return (
     <Routes>
-      {/* Public website */}
-      <Route path="/" element={<Home />} />
+      <Route
+        path="/"
+        element={<Home />}
+      />
 
-      {/* Login */}
       <Route
         path="/login"
         element={
@@ -140,7 +266,6 @@ function AppContent() {
         }
       />
 
-      {/* Signup */}
       <Route
         path="/signup"
         element={
@@ -154,15 +279,27 @@ function AppContent() {
         }
       />
 
-      {/* Protected application */}
-      <Route path="/*" element={<ProtectedApp />} />
+      <Route
+        path="/*"
+        element={<ProtectedApp />}
+      />
     </Routes>
   );
 }
 
+// ---------------------------------------------
+// MAIN APP
+// ---------------------------------------------
+
 function App() {
   return (
     <BrowserRouter>
+      {/* 
+        Keep this observer outside Routes so it remains
+        mounted while navigating between application routes.
+      */}
+      <WorkspaceRouteLockObserver />
+
       <AppContent />
     </BrowserRouter>
   );

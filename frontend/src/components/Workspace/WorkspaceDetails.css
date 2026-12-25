@@ -1,11 +1,13 @@
 
 /* =========================================
-   OPTIPIXEL — WORKSPACE DETAIL / EDITORIAL
+   OPTIPIXEL — WORKSPACE DETAILS
+   Dark Editorial / Terracotta Edition
+   Fully Responsive
 ========================================= */
 
 .workspace-details-page {
   width: 100%;
-  min-height: 100%;
+  min-height: 100vh;
   box-sizing: border-box;
   padding: 45px clamp(20px, 4vw, 62px) 70px;
   background: #111111;
@@ -17,6 +19,10 @@
   max-width: 1480px;
   margin: 0 auto;
 }
+
+/* =========================================
+   BACK NAVIGATION
+========================================= */
 
 .workspace-details-back-row {
   display: flex;
@@ -52,7 +58,9 @@
   letter-spacing: 1.5px;
 }
 
-/* HEADER */
+/* =========================================
+   PAGE HEADER
+========================================= */
 
 .workspace-details-header {
   display: flex;
@@ -131,7 +139,9 @@
   font-size: 18px;
 }
 
-/* WORKSPACE SUMMARY */
+/* =========================================
+   WORKSPACE SUMMARY
+========================================= */
 
 .workspace-details-summary {
   display: flex;
@@ -221,7 +231,9 @@
   font-size: 9px;
 }
 
-/* IMAGE COLLECTION CONTAINER */
+/* =========================================
+   IMAGE COLLECTION
+========================================= */
 
 .workspace-details-content {
   overflow: hidden;
@@ -479,8 +491,11 @@
   width: 100%;
   height: 100%;
   color: #99958a;
-  background:
-    radial-gradient(circle at center, #34332d 0, #24231f 70%);
+  background: radial-gradient(
+    circle at center,
+    #34332d 0,
+    #24231f 70%
+  );
 }
 
 .workspace-gallery-fallback span {
@@ -491,7 +506,9 @@
   opacity: 0.7;
 }
 
-/* GALLERY LOADING SKELETON */
+/* =========================================
+   GALLERY LOADING SKELETON
+========================================= */
 
 .workspace-gallery-loading-grid {
   padding-top: 22px;
@@ -509,7 +526,9 @@
   margin: 0;
 }
 
-/* EMPTY STATE */
+/* =========================================
+   EMPTY STATE
+========================================= */
 
 .workspace-details-empty {
   display: flex;
@@ -560,7 +579,9 @@
   line-height: 1.8;
 }
 
-/* ERROR / NOT FOUND STATES */
+/* =========================================
+   ERROR / NOT FOUND STATES
+========================================= */
 
 .workspace-details-state {
   display: flex;
@@ -620,6 +641,7 @@
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
+  transition: 180ms ease;
 }
 
 .workspace-details-retry-button:hover {
@@ -627,7 +649,9 @@
   background: #ffa16f;
 }
 
-/* LOADING */
+/* =========================================
+   LOADING PAGE
+========================================= */
 
 .workspace-details-loading {
   display: flex;
@@ -694,7 +718,258 @@
 }
 
 /* =========================================
-   RESPONSIVE DESIGN
+   PROTECTED WORKSPACE — LOCK SCREEN
+========================================= */
+
+.workspace-details-lock-layout {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 620px;
+  padding: 55px 20px;
+  overflow: hidden;
+  border: 1px solid #34332d;
+  background:
+    radial-gradient(
+      ellipse at 50% 42%,
+      rgba(255, 138, 80, 0.075),
+      transparent 52%
+    ),
+    #191917;
+  box-sizing: border-box;
+}
+
+.workspace-details-lock-layout::before,
+.workspace-details-lock-layout::after {
+  position: absolute;
+  content: "";
+  width: 240px;
+  height: 240px;
+  border: 1px solid rgba(255, 138, 80, 0.08);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.workspace-details-lock-layout::before {
+  top: -145px;
+  left: -105px;
+}
+
+.workspace-details-lock-layout::after {
+  right: -105px;
+  bottom: -145px;
+}
+
+.workspace-details-lock-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  padding: 42px;
+  border: 1px solid #3b3932;
+  background: #20201d;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.workspace-details-lock-icon {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 25px;
+  border: 1px solid #76503c;
+  border-radius: 50%;
+  background: rgba(255, 138, 80, 0.09);
+  color: #ff9a68;
+}
+
+.workspace-details-lock-icon svg {
+  font-size: 34px;
+}
+
+.workspace-details-lock-eyebrow {
+  display: block;
+  margin-bottom: 13px;
+  color: #ff9866;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.workspace-details-lock-card h2 {
+  margin: 0;
+  color: #f4f0e8;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(27px, 4vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+}
+
+.workspace-details-lock-card > p {
+  max-width: 310px;
+  margin: 13px auto 29px;
+  color: #92918a;
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+/* PASSWORD FIELD */
+
+.workspace-details-lock-field {
+  text-align: left;
+}
+
+.workspace-details-lock-field label {
+  display: block;
+  margin-bottom: 10px;
+  color: #b4afa4;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.workspace-details-password-input {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 49px;
+  border: 1px solid #454239;
+  background: #171715;
+  box-sizing: border-box;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.workspace-details-password-input:focus-within {
+  border-color: #ff8a50;
+  box-shadow: 0 0 0 3px rgba(255, 138, 80, 0.09);
+}
+
+.workspace-details-password-input.has-error {
+  border-color: #d66b5c;
+}
+
+.workspace-details-password-input input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 47px;
+  padding: 0 14px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f4f0e8;
+  font-family: inherit;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.workspace-details-password-input input::placeholder {
+  color: #68665e;
+}
+
+.workspace-details-password-input input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.workspace-details-password-input button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 47px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #89857b;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.workspace-details-password-input button:hover {
+  color: #ff9866;
+}
+
+.workspace-details-password-input button svg {
+  font-size: 19px;
+}
+
+/* PASSWORD ERROR */
+
+.workspace-details-unlock-error {
+  margin: 10px 0 0;
+  color: #ed897a;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+/* UNLOCK BUTTON */
+
+.workspace-details-unlock-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 19px;
+  padding: 0 16px;
+  border: 1px solid #ff8a50;
+  background: #ff8a50;
+  color: #171715;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+
+.workspace-details-unlock-button:hover:not(:disabled) {
+  border-color: #ffa16f;
+  background: #ffa16f;
+  transform: translateY(-2px);
+}
+
+.workspace-details-unlock-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* SECURITY NOTE */
+
+.workspace-details-lock-security {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 25px;
+  padding-top: 19px;
+  border-top: 1px solid #39372f;
+  color: #85837b;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.workspace-details-lock-security svg {
+  flex-shrink: 0;
+  color: #ff9866;
+  font-size: 16px;
+}
+
+/* =========================================
+   RESPONSIVE — TABLET
 ========================================= */
 
 @media (max-width: 1200px) {
@@ -717,6 +992,10 @@
     padding: 18px;
   }
 }
+
+/* =========================================
+   RESPONSIVE — MOBILE
+========================================= */
 
 @media (max-width: 680px) {
   .workspace-details-page {
@@ -762,7 +1041,31 @@
     opacity: 1;
     transform: none;
   }
+
+  .workspace-details-lock-layout {
+    min-height: 540px;
+    padding: 35px 15px;
+  }
+
+  .workspace-details-lock-card {
+    max-width: 420px;
+    padding: 34px 25px;
+  }
+
+  .workspace-details-lock-icon {
+    width: 66px;
+    height: 66px;
+    margin-bottom: 21px;
+  }
+
+  .workspace-details-lock-icon svg {
+    font-size: 30px;
+  }
 }
+
+/* =========================================
+   RESPONSIVE — SMALL MOBILE
+========================================= */
 
 @media (max-width: 460px) {
   .workspace-details-page {
@@ -839,7 +1142,32 @@
     width: 30px;
     height: 30px;
   }
+
+  .workspace-details-lock-layout {
+    min-height: 490px;
+    padding: 25px 12px;
+  }
+
+  .workspace-details-lock-card {
+    padding: 30px 19px;
+  }
+
+  .workspace-details-lock-card h2 {
+    font-size: 27px;
+  }
+
+  .workspace-details-lock-card > p {
+    font-size: 10px;
+  }
+
+  .workspace-details-lock-security {
+    font-size: 8px;
+  }
 }
+
+/* =========================================
+   ACCESSIBILITY / REDUCED MOTION
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
   .workspace-details-skeleton::after {
@@ -850,7 +1178,10 @@
   .workspace-details-retry-button,
   .workspace-gallery-card,
   .workspace-gallery-image,
-  .workspace-gallery-delete {
+  .workspace-gallery-delete,
+  .workspace-details-password-input,
+  .workspace-details-password-input button,
+  .workspace-details-unlock-button {
     transition: none;
   }
 
@@ -859,6 +1190,10 @@
   }
 
   .workspace-gallery-card:hover .workspace-gallery-image {
+    transform: none;
+  }
+
+  .workspace-details-unlock-button:hover:not(:disabled) {
     transform: none;
   }
 }

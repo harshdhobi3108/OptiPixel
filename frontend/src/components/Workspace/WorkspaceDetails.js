@@ -12,6 +12,10 @@ import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutl
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import LockRoundedIcon from "@mui/icons-material/LockRounded";
+import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
+import VisibilityOffRoundedIcon from "@mui/icons-material/VisibilityOffRounded";
+import SecurityRoundedIcon from "@mui/icons-material/SecurityRounded";
 
 import "react-toastify/dist/ReactToastify.css";
 import "./WorkspaceDetails.css";
@@ -32,9 +36,7 @@ const API_URL = (
 // ---------------------------------------------
 
 const getImageName = (image, index = 0) => {
-  if (typeof image === "string") {
-    return image;
-  }
+  if (typeof image === "string") return image;
 
   return (
     image?.name ||
@@ -60,7 +62,7 @@ const formatFileSize = (size) => {
   const numericSize = Number(size);
 
   if (!Number.isFinite(numericSize)) {
-    return `${size}`;
+    return String(size);
   }
 
   return `${numericSize} MB`;
@@ -83,6 +85,13 @@ const WorkspaceDetails = () => {
   const [deletingImage, setDeletingImage] = useState(null);
   const [unavailableImages, setUnavailableImages] = useState([]);
 
+  // Workspace protection
+  const [isLocked, setIsLocked] = useState(false);
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [unlockError, setUnlockError] = useState("");
+  const [isUnlocking, setIsUnlocking] = useState(false);
+
   // ---------------------------------------------
   // FETCH WORKSPACE
   // ---------------------------------------------
@@ -104,6 +113,7 @@ const WorkspaceDetails = () => {
       if (!workspaceData) {
         setWorkspace(null);
         setImages([]);
+        setIsLocked(false);
         return;
       }
 
@@ -115,12 +125,25 @@ const WorkspaceDetails = () => {
           : []
       );
 
+      setIsLocked(false);
+      setPassword("");
+      setUnlockError("");
       setUnavailableImages([]);
     } catch (err) {
       console.error("Error fetching workspace:", err);
 
       setWorkspace(null);
       setImages([]);
+
+      if (err.response?.status === 423) {
+        setIsLocked(true);
+        setError("");
+        setPassword("");
+        setShowForm(false);
+        return;
+      }
+
+      setIsLocked(false);
 
       setError(
         err.response?.data?.message ||
@@ -134,6 +157,101 @@ const WorkspaceDetails = () => {
   useEffect(() => {
     fetchWorkspace();
   }, [fetchWorkspace]);
+
+  // ---------------------------------------------
+  // CHECK ACCESS AFTER IMAGE REQUEST FAILURE
+  // ---------------------------------------------
+
+  const verifyWorkspaceAccess = useCallback(async () => {
+    try {
+      await axios.get(
+        `${API_URL}/pic/workspace/${encodeURIComponent(WSname)}`,
+        {
+          withCredentials: true,
+        }
+      );
+    } catch (err) {
+      if (err.response?.status === 423) {
+        setIsLocked(true);
+        setWorkspace(null);
+        setImages([]);
+        setPassword("");
+        setUnlockError("");
+        setShowForm(false);
+
+        toast.info(
+          "Your workspace session expired. Please unlock it again."
+        );
+      }
+    }
+  }, [WSname]);
+
+  // ---------------------------------------------
+  // UNLOCK WORKSPACE
+  // ---------------------------------------------
+
+  const handleUnlock = async (event) => {
+    event.preventDefault();
+
+    if (isUnlocking) return;
+
+    if (!password) {
+      setUnlockError("Please enter your workspace password.");
+      return;
+    }
+
+    try {
+      setIsUnlocking(true);
+      setUnlockError("");
+
+      await axios.post(
+        `${API_URL}/pic/workspace/${encodeURIComponent(
+          WSname
+        )}/unlock`,
+        {
+          password,
+        },
+        {
+          withCredentials: true,
+        }
+      );
+
+      setPassword("");
+      setShowPassword(false);
+      setIsLocked(false);
+
+      toast.success("Workspace unlocked successfully.");
+
+      await fetchWorkspace();
+    } catch (err) {
+      console.error("Workspace unlock failed:", err);
+
+      const status = err.response?.status;
+      const message = err.response?.data?.message;
+
+      if (status === 401) {
+        setUnlockError("Incorrect password. Please try again.");
+      } else if (status === 429) {
+        setUnlockError(
+          message ||
+            "Too many incorrect attempts. Please try again later."
+        );
+      } else if (status === 404) {
+        setUnlockError("This workspace could not be found.");
+      } else if (status === 423) {
+        setUnlockError(
+          message ||
+            "Workspace access is currently restricted. Please try again later."
+        );
+      } else {
+        setUnlockError(
+          message || "Unable to unlock workspace. Please try again."
+        );
+      }
+    } finally {
+      setIsUnlocking(false);
+    }
+  };
 
   // ---------------------------------------------
   // UPLOAD MODAL
@@ -151,11 +269,7 @@ const WorkspaceDetails = () => {
       newImage,
     ]);
 
-    // Clear any previous preview error for this filename.
-    const newImageName = getImageName(
-      newImage,
-      images.length
-    );
+    const newImageName = getImageName(newImage, images.length);
 
     setUnavailableImages((previous) =>
       previous.filter((name) => name !== newImageName)
@@ -182,6 +296,9 @@ const WorkspaceDetails = () => {
         ? previous
         : [...previous, imageName]
     );
+
+    // Check whether the workspace unlock session has expired.
+    verifyWorkspaceAccess();
   };
 
   // ---------------------------------------------
@@ -226,18 +343,27 @@ const WorkspaceDetails = () => {
         toast.success("Image deleted successfully.");
       } else {
         toast.error(
-          response.data?.message ||
-            "Unable to delete image."
+          response.data?.message || "Unable to delete image."
         );
       }
     } catch (err) {
       console.error("Image deletion failed:", err);
 
-      if (err.response?.status === 401) {
-        toast.error(
-          "Your session expired. Please login again."
+      const status = err.response?.status;
+
+      if (status === 423) {
+        setIsLocked(true);
+        setWorkspace(null);
+        setImages([]);
+        setPassword("");
+        setShowForm(false);
+
+        toast.info(
+          "Your workspace access has expired. Unlock it again."
         );
-      } else if (err.response?.status === 403) {
+      } else if (status === 401) {
+        toast.error("Your session expired. Please login again.");
+      } else if (status === 403) {
         toast.error(
           "You are not authorized to delete this image."
         );
@@ -256,15 +382,29 @@ const WorkspaceDetails = () => {
   // WORKSPACE NAME
   // ---------------------------------------------
 
-  const formatWorkspaceName = (name = "") => {
-    return name.replace(/[-_]/g, " ");
-  };
-
   const workspaceName =
     workspace?.name ||
     workspace?.WSname ||
     WSname ||
     "Workspace";
+
+  // ---------------------------------------------
+  // SHARED PAGE NAVIGATION
+  // ---------------------------------------------
+
+  const BackNavigation = () => (
+    <div className="workspace-details-back-row">
+      <Link
+        to="/workspace-user"
+        className="workspace-details-back"
+      >
+        <ArrowBackRoundedIcon />
+        Back to Workspaces
+      </Link>
+
+      <span>OPTIPIXEL / WORKSPACE DETAILS</span>
+    </div>
+  );
 
   // ---------------------------------------------
   // LOADING STATE
@@ -305,6 +445,117 @@ const WorkspaceDetails = () => {
   }
 
   // ---------------------------------------------
+  // LOCKED WORKSPACE SCREEN
+  // ---------------------------------------------
+
+  if (isLocked) {
+    return (
+      <div className="workspace-details-page">
+        <div className="workspace-details-container">
+          <BackNavigation />
+
+          <div className="workspace-details-lock-layout">
+            <div className="workspace-details-lock-card">
+              <div className="workspace-details-lock-icon">
+                <LockRoundedIcon />
+              </div>
+
+              <span className="workspace-details-lock-eyebrow">
+                PRIVATE WORKSPACE
+              </span>
+
+              <h2>This space is protected.</h2>
+
+              <p>
+                Enter your workspace password to access your
+                private images and files.
+              </p>
+
+              <form onSubmit={handleUnlock}>
+                <div className="workspace-details-lock-field">
+                  <label htmlFor="workspace-unlock-password">
+                    WORKSPACE PASSWORD
+                  </label>
+
+                  <div
+                    className={`workspace-details-password-input ${
+                      unlockError ? "has-error" : ""
+                    }`}
+                  >
+                    <input
+                      id="workspace-unlock-password"
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                      onChange={(event) => {
+                        setPassword(event.target.value);
+                        setUnlockError("");
+                      }}
+                      placeholder="Enter your password"
+                      autoComplete="current-password"
+                      maxLength={128}
+                      disabled={isUnlocking}
+                      autoFocus
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowPassword((previous) => !previous)
+                      }
+                      aria-label={
+                        showPassword
+                          ? "Hide password"
+                          : "Show password"
+                      }
+                    >
+                      {showPassword ? (
+                        <VisibilityOffRoundedIcon />
+                      ) : (
+                        <VisibilityRoundedIcon />
+                      )}
+                    </button>
+                  </div>
+
+                  {unlockError && (
+                    <p className="workspace-details-unlock-error" role="alert">
+                      {unlockError}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  className="workspace-details-unlock-button"
+                  disabled={isUnlocking || !password}
+                >
+                  {isUnlocking
+                    ? "VERIFYING PASSWORD..."
+                    : "UNLOCK WORKSPACE"}
+                </button>
+              </form>
+
+              <div className="workspace-details-lock-security">
+                <SecurityRoundedIcon />
+                Your workspace access is private and secure.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ToastContainer
+          position="bottom-right"
+          autoClose={3000}
+          hideProgressBar
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+          theme="dark"
+        />
+      </div>
+    );
+  }
+
+  // ---------------------------------------------
   // ERROR STATE
   // ---------------------------------------------
 
@@ -312,17 +563,7 @@ const WorkspaceDetails = () => {
     return (
       <div className="workspace-details-page">
         <div className="workspace-details-container">
-          <div className="workspace-details-back-row">
-            <Link
-              to="/workspace-user"
-              className="workspace-details-back"
-            >
-              <ArrowBackRoundedIcon />
-              Back to Workspaces
-            </Link>
-
-            <span>OPTIPIXEL / WORKSPACE</span>
-          </div>
+          <BackNavigation />
 
           <div className="workspace-details-state">
             <div className="workspace-details-state-icon error-icon">
@@ -355,17 +596,7 @@ const WorkspaceDetails = () => {
     return (
       <div className="workspace-details-page">
         <div className="workspace-details-container">
-          <div className="workspace-details-back-row">
-            <Link
-              to="/workspace-user"
-              className="workspace-details-back"
-            >
-              <ArrowBackRoundedIcon />
-              Back to Workspaces
-            </Link>
-
-            <span>OPTIPIXEL / WORKSPACE</span>
-          </div>
+          <BackNavigation />
 
           <div className="workspace-details-state">
             <div className="workspace-details-state-icon">
@@ -398,20 +629,7 @@ const WorkspaceDetails = () => {
   return (
     <div className="workspace-details-page">
       <div className="workspace-details-container">
-
-        {/* BACK NAVIGATION */}
-
-        <div className="workspace-details-back-row">
-          <Link
-            to="/workspace-user"
-            className="workspace-details-back"
-          >
-            <ArrowBackRoundedIcon />
-            Back to Workspaces
-          </Link>
-
-          <span>OPTIPIXEL / WORKSPACE DETAILS</span>
-        </div>
+        <BackNavigation />
 
         {/* PAGE HEADER */}
 
@@ -455,13 +673,9 @@ const WorkspaceDetails = () => {
                 CURRENT WORKSPACE
               </span>
 
-              <h2>
-                {formatWorkspaceName(workspaceName)}
-              </h2>
+              <h2>{workspaceName.replace(/[-_]/g, " ")}</h2>
 
-              <p>
-                Your uploaded image collection
-              </p>
+              <p>Your uploaded image collection</p>
             </div>
           </div>
 
@@ -491,7 +705,8 @@ const WorkspaceDetails = () => {
             </div>
 
             <span className="workspace-details-count">
-              {images.length} {images.length === 1 ? "IMAGE" : "IMAGES"}
+              {images.length}{" "}
+              {images.length === 1 ? "IMAGE" : "IMAGES"}
             </span>
           </div>
 
@@ -524,12 +739,9 @@ const WorkspaceDetails = () => {
               </button>
             </div>
           ) : (
-            /* IMAGE GALLERY */
-
             <div className="workspace-gallery-grid">
               {images.map((image, index) => {
                 const imageName = getImageName(image, index);
-
                 const imageUrl = getImageUrl(imageName);
 
                 const isUnavailable =
@@ -544,9 +756,6 @@ const WorkspaceDetails = () => {
                     key={`${imageName}-${index}`}
                   >
                     <div className="workspace-gallery-image-wrap">
-
-                      {/* IMAGE PREVIEW */}
-
                       <a
                         href={imageUrl}
                         target="_blank"
@@ -557,7 +766,6 @@ const WorkspaceDetails = () => {
                         {isUnavailable ? (
                           <div className="workspace-gallery-fallback">
                             <InsertDriveFileOutlinedIcon />
-
                             <span>Preview unavailable</span>
                           </div>
                         ) : (
@@ -566,14 +774,13 @@ const WorkspaceDetails = () => {
                             alt={imageName}
                             className="workspace-gallery-image"
                             loading="lazy"
+                            crossOrigin="use-credentials"
                             onError={() =>
                               handleImageError(imageName)
                             }
                           />
                         )}
                       </a>
-
-                      {/* IMAGE OVERLAY */}
 
                       <div className="workspace-gallery-overlay">
                         <div className="workspace-gallery-image-info">
@@ -601,8 +808,6 @@ const WorkspaceDetails = () => {
                         </a>
                       </div>
 
-                      {/* DELETE BUTTON */}
-
                       <button
                         type="button"
                         className="workspace-gallery-delete"
@@ -618,8 +823,6 @@ const WorkspaceDetails = () => {
                         )}
                       </button>
                     </div>
-
-                    {/* IMAGE DETAILS */}
 
                     <div className="workspace-gallery-card-footer">
                       <span className="workspace-gallery-file-label">

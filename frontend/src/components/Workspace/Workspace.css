@@ -2148,3 +2148,96 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* =========================================
+   OPTIPIXEL — WORKSPACE PROTECTION STATUS
+========================================= */
+
+.workspace-card-visual {
+  position: relative;
+}
+
+.workspace-lock-indicator {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+
+  display: grid;
+  place-items: center;
+
+  width: 34px;
+  height: 34px;
+
+  border: 1px solid #e9e7df;
+  border-radius: 10px;
+
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+
+  box-shadow: 0 3px 12px rgba(30, 35, 29, 0.07);
+}
+
+.workspace-lock-indicator svg {
+  font-size: 17px;
+}
+
+.workspace-lock-indicator.is-locked {
+  border-color: #f0d7ce;
+  background: #fff5f0;
+  color: #c16a4d;
+}
+
+.workspace-lock-indicator.is-unlocked {
+  color: #71816e;
+}
+
+.workspace-card-kicker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.workspace-protected-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  padding: 5px 7px;
+
+  border: 1px solid #f0dfd7;
+  border-radius: 5px;
+
+  background: #fff5f0;
+  color: #b8664b;
+
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  line-height: 1;
+}
+
+.workspace-protected-label svg {
+  font-size: 12px;
+}
+
+/* =========================================
+   RESPONSIVE PROTECTION STATUS
+========================================= */
+
+@media (max-width: 600px) {
+  .workspace-lock-indicator {
+    top: 9px;
+    right: 9px;
+
+    width: 31px;
+    height: 31px;
+  }
+
+  .workspace-protected-label {
+    font-size: 7px;
+  }
+}

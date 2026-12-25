@@ -38,6 +38,7 @@ const issueAuthCookie = (res, userId) => {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
+    path: "/",
     maxAge: 24 * 60 * 60 * 1000,
   });
 };
@@ -130,7 +131,8 @@ router.post("/login", async (req, res) => {
     if (!u.password) {
       return res.status(StatusCodes.UNAUTHORIZED).json({
         success: false,
-        message: "This account uses Google sign-in. Please continue with Google.",
+        message:
+          "This account uses Google sign-in. Please continue with Google.",
       });
     }
 
@@ -274,7 +276,6 @@ router.post("/auth/google", async (req, res) => {
       credential
     );
 
-    // First check whether this Google account is already linked.
     let existingUser = await user.findOne({
       googleId: googleAccount.googleId,
     });
@@ -295,7 +296,6 @@ router.post("/auth/google", async (req, res) => {
       });
     }
 
-    // Never silently link Google to an existing local account.
     existingUser = await user.findOne({
       email: googleAccount.email,
     });
@@ -342,7 +342,8 @@ router.post("/auth/google", async (req, res) => {
     if (error.code === 11000) {
       return res.status(StatusCodes.CONFLICT).json({
         success: false,
-        message: "Account already exists. Please try signing in again.",
+        message:
+          "Account already exists. Please try signing in again.",
       });
     }
 
@@ -416,18 +417,47 @@ router.get("/checkAuth", authenticateToken, (req, res) => {
 // LOGOUT
 // ---------------------------------------------
 
-router.post("/logout", authenticateToken, (req, res) => {
-  return res
-    .clearCookie("accessToken", {
+router.post("/logout", authenticateToken, async (req, res) => {
+  try {
+    // Invalidate every previously issued workspace unlock token.
+    const updatedUser = await user.findByIdAndUpdate(
+      req.user.id,
+      {
+        $inc: {
+          workspaceUnlockVersion: 1,
+        },
+      },
+      {
+        new: true,
+      }
+    );
+
+    if (!updatedUser) {
+      return res.status(StatusCodes.NOT_FOUND).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    res.clearCookie("accessToken", {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
-    })
-    .status(StatusCodes.OK)
-    .json({
+      path: "/",
+    });
+
+    return res.status(StatusCodes.OK).json({
       success: true,
       message: "Logged out successfully",
     });
+  } catch (error) {
+    console.error("Logout error:", error);
+
+    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: "Unable to logout. Please try again.",
+    });
+  }
 });
 
 // ---------------------------------------------

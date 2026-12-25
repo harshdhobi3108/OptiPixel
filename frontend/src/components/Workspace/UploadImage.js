@@ -7,11 +7,15 @@ import { toast, ToastContainer } from "react-toastify";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 
 import "./UploadImage.css";
 import "react-toastify/dist/ReactToastify.css";
 
-const API_URL = "http://localhost:4000";
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:4000"
+).replace(/\/+$/, "");
+
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 const ALLOWED_IMAGE_TYPES = [
@@ -30,7 +34,6 @@ const UploadImage = ({ onClose, addImage }) => {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [error, setError] = useState("");
 
-  // Generate and clean up image preview.
   useEffect(() => {
     if (!selectedFile) {
       setPreview("");
@@ -43,7 +46,6 @@ const UploadImage = ({ onClose, addImage }) => {
     return () => URL.revokeObjectURL(objectUrl);
   }, [selectedFile]);
 
-  // Close modal using Escape key.
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && !isUploading) {
@@ -58,7 +60,6 @@ const UploadImage = ({ onClose, addImage }) => {
     };
   }, [isUploading, onClose]);
 
-  // Validate and select image.
   const handleFileChange = (event) => {
     const file = event.target.files?.[0];
 
@@ -89,7 +90,6 @@ const UploadImage = ({ onClose, addImage }) => {
     setSelectedFile(file);
   };
 
-  // Remove selected image.
   const handleRemoveFile = () => {
     if (isUploading) return;
 
@@ -102,9 +102,15 @@ const UploadImage = ({ onClose, addImage }) => {
     }
   };
 
-  // Handle upload errors.
   const getUploadErrorMessage = (uploadError) => {
     const statusCode = uploadError.response?.status;
+
+    if (statusCode === 423) {
+      return (
+        uploadError.response?.data?.message ||
+        "This workspace is locked. Unlock it before uploading images."
+      );
+    }
 
     if (uploadError.code === "ECONNABORTED") {
       return "Upload timed out. Please check your connection and try again.";
@@ -129,6 +135,13 @@ const UploadImage = ({ onClose, addImage }) => {
       return "The image is too large. Please select a smaller image.";
     }
 
+    if (statusCode === 429) {
+      return (
+        uploadError.response?.data?.message ||
+        "Too many requests. Please wait a moment and try again."
+      );
+    }
+
     if (statusCode >= 500) {
       return (
         uploadError.response?.data?.message ||
@@ -143,7 +156,6 @@ const UploadImage = ({ onClose, addImage }) => {
     );
   };
 
-  // Upload image to backend and S3.
   const handleUpload = async (event) => {
     event.preventDefault();
 
@@ -178,6 +190,13 @@ const UploadImage = ({ onClose, addImage }) => {
           withCredentials: true,
           timeout: 120000,
 
+          // Required by backend workspace authorization middleware.
+          // This allows the backend to check workspace access
+          // before Multer processes the uploaded file.
+          headers: {
+            "X-Workspace-Name": WSname,
+          },
+
           onUploadProgress: (progressEvent) => {
             if (progressEvent.total) {
               const percentage = Math.round(
@@ -205,11 +224,11 @@ const UploadImage = ({ onClose, addImage }) => {
         );
       }
 
-      // Backend confirmed successful upload.
       setUploadProgress(100);
 
-      // Update workspace image list.
-      addImage(newImage);
+      if (typeof addImage === "function") {
+        addImage(newImage);
+      }
 
       toast.success("Image uploaded successfully!");
 
@@ -219,6 +238,12 @@ const UploadImage = ({ onClose, addImage }) => {
         "Image upload failed:",
         uploadError.response?.data || uploadError
       );
+
+      const statusCode = uploadError.response?.status;
+
+      if (statusCode === 423) {
+        toast.error("Workspace locked. Unlock it before uploading.");
+      }
 
       setError(getUploadErrorMessage(uploadError));
       setUploadProgress(0);
@@ -354,9 +379,7 @@ const UploadImage = ({ onClose, addImage }) => {
                   aria-live="polite"
                 >
                   <div className="upload-progress-heading">
-                    <span>
-                      Uploading your image...
-                    </span>
+                    <span>Uploading your image...</span>
 
                     <strong>{uploadProgress}%</strong>
                   </div>
@@ -399,6 +422,13 @@ const UploadImage = ({ onClose, addImage }) => {
                   role="alert"
                 >
                   {error}
+
+                  {error.toLowerCase().includes("workspace") && (
+                    <span className="upload-image-lock-hint">
+                      <LockOutlinedIcon />
+                      Workspace access is protected.
+                    </span>
+                  )}
                 </div>
               )}
             </div>
