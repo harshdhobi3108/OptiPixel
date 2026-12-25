@@ -18,6 +18,8 @@ import WorkspacesOutlinedIcon from "@mui/icons-material/WorkspacesOutlined";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import LockOpenOutlinedIcon from "@mui/icons-material/LockOpenOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import MailOutlineRoundedIcon from "@mui/icons-material/MailOutlineRounded";
 
 const API_URL = (
   process.env.REACT_APP_API_URL || "http://localhost:4000"
@@ -34,6 +36,21 @@ const WorkspaceUser = () => {
 
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState(null);
   const [error, setError] = useState("");
+
+  // =========================================
+  // NORMALIZE WORKSPACE DATA
+  // =========================================
+
+  const normalizeWorkspace = (workspace) => ({
+    ...workspace,
+    isLocked: Boolean(workspace.isLocked),
+    imageCount: Math.max(0, Number(workspace.imageCount) || 0),
+    memberCount: Math.max(0, Number(workspace.memberCount) || 0),
+    pendingInvitationCount: Math.max(
+      0,
+      Number(workspace.pendingInvitationCount) || 0
+    ),
+  });
 
   // =========================================
   // FETCH WORKSPACES
@@ -58,11 +75,7 @@ const WorkspaceUser = () => {
 
       setWorkspaceDetails(
         Array.isArray(workspaces)
-          ? workspaces.map((workspace) => ({
-              ...workspace,
-              isLocked: Boolean(workspace.isLocked),
-              imageCount: Number(workspace.imageCount) || 0,
-            }))
+          ? workspaces.map(normalizeWorkspace)
           : []
       );
     } catch (err) {
@@ -107,8 +120,6 @@ const WorkspaceUser = () => {
 
       const target = event.target;
 
-      // Do not close the workspace dropdown when interacting
-      // with a modal rendered through createPortal().
       const clickedInsideProtectionModal = target.closest(
         ".workspace-protection-modal"
       );
@@ -133,7 +144,6 @@ const WorkspaceUser = () => {
     };
 
     const handleEscape = (event) => {
-      // Let the active portal modal handle Escape itself.
       if (
         event.target.closest?.(".workspace-protection-modal") ||
         event.target.closest?.(".dropdown-edit-modal")
@@ -214,11 +224,16 @@ const WorkspaceUser = () => {
           name: trimmedName,
           isLocked: false,
           imageCount: 0,
+          memberCount: 0,
+          pendingInvitationCount: 0,
         },
       ];
     });
 
     setShowModel(false);
+
+    // Refresh from backend to obtain the actual workspace ID.
+    fetchWorkspaces(true);
   };
 
   // =========================================
@@ -260,6 +275,18 @@ const WorkspaceUser = () => {
     (workspace) => workspace.isLocked
   ).length;
 
+  const totalMembers = workspaceDetails.reduce(
+    (total, workspace) =>
+      total + (Number(workspace.memberCount) || 0),
+    0
+  );
+
+  const totalPendingInvitations = workspaceDetails.reduce(
+    (total, workspace) =>
+      total + (Number(workspace.pendingInvitationCount) || 0),
+    0
+  );
+
   // =========================================
   // WORKSPACE CARD
   // =========================================
@@ -268,6 +295,10 @@ const WorkspaceUser = () => {
     const workspaceName = workspace.name;
 
     const imageCount = Number(workspace.imageCount) || 0;
+    const memberCount = Number(workspace.memberCount) || 0;
+    const pendingInvitationCount =
+      Number(workspace.pendingInvitationCount) || 0;
+
     const isLocked = Boolean(workspace.isLocked);
 
     const isDropdownOpen =
@@ -385,6 +416,30 @@ const WorkspaceUser = () => {
               <span className="workspace-open-icon">
                 <ArrowOutwardRoundedIcon />
               </span>
+            </div>
+
+            <div className="workspace-collaboration-meta">
+              <div className="workspace-collaboration-item">
+                <GroupsOutlinedIcon />
+
+                <span>
+                  {memberCount}{" "}
+                  {memberCount === 1 ? "Member" : "Members"}
+                </span>
+              </div>
+
+              {pendingInvitationCount > 0 && (
+                <div className="workspace-pending-item">
+                  <MailOutlineRoundedIcon />
+
+                  <span>
+                    {pendingInvitationCount} Pending{" "}
+                    {pendingInvitationCount === 1
+                      ? "Invitation"
+                      : "Invitations"}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </Link>

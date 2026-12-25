@@ -25,6 +25,9 @@ import WorkspaceUser from "./components/Workspace/WorkspaceUser";
 import WorkspaceDetails from "./components/Workspace/WorkspaceDetails";
 import Home from "./components/Home/Home";
 
+// Workspace invitations
+import Invitations from "./pages/Invitations";
+
 import { AuthContext } from "./context/AuthContext";
 
 // ---------------------------------------------
@@ -135,8 +138,8 @@ function AuthLoading() {
         justifyContent: "center",
         flexDirection: "column",
         gap: "16px",
-        background: "#111111",
-        color: "#f4f0e8",
+        background: "#f7f6f2",
+        color: "#263a30",
         fontFamily: "Arial, sans-serif",
       }}
     >
@@ -144,8 +147,8 @@ function AuthLoading() {
         style={{
           width: "34px",
           height: "34px",
-          border: "3px solid rgba(255,255,255,0.15)",
-          borderTop: "3px solid #ff8a50",
+          border: "3px solid rgba(38,58,48,0.12)",
+          borderTop: "3px solid #d97757",
           borderRadius: "50%",
           animation: "op-auth-spin 0.8s linear infinite",
         }}
@@ -155,7 +158,7 @@ function AuthLoading() {
         style={{
           margin: 0,
           fontSize: "13px",
-          color: "#aaa49a",
+          color: "#858d84",
           letterSpacing: "0.5px",
         }}
       >
@@ -248,11 +251,13 @@ function AppContent() {
 
   return (
     <Routes>
+      {/* Public home page */}
       <Route
         path="/"
         element={<Home />}
       />
 
+      {/* Login */}
       <Route
         path="/login"
         element={
@@ -266,6 +271,7 @@ function AppContent() {
         }
       />
 
+      {/* Signup */}
       <Route
         path="/signup"
         element={
@@ -279,6 +285,22 @@ function AppContent() {
         }
       />
 
+      {/* 
+        Workspace invitation page.
+
+        Public route so that the invitation email link
+        can open this page without being redirected
+        immediately to the login page.
+
+        Accept/Reject operations still require
+        authenticated backend requests.
+      */}
+      <Route
+        path="/invitations"
+        element={<Invitations />}
+      />
+
+      {/* Protected application routes */}
       <Route
         path="/*"
         element={<ProtectedApp />}
@@ -294,7 +316,7 @@ function AppContent() {
 function App() {
   return (
     <BrowserRouter>
-      {/* 
+      {/*
         Keep this observer outside Routes so it remains
         mounted while navigating between application routes.
       */}

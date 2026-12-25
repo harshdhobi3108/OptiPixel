@@ -20,6 +20,7 @@ const picRoutes = require("./routes/pics.routes");
 const verifyRoutes = require("./routes/verify.routes");
 const subscriptionRoutes = require("./routes/subscription.routes");
 const subscriptionWebhookRoutes = require("./routes/subscriptionWebhook.routes");
+const workspaceSharingRoutes = require("./routes/workspaceSharing.routes");
 
 // ---------------------------------------------
 // FRONTEND CORS CONFIGURATION
@@ -29,7 +30,7 @@ const allowedOrigins = (
   process.env.FRONTEND_URL || "http://localhost:3000"
 )
   .split(",")
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
 // ---------------------------------------------
@@ -39,7 +40,14 @@ const allowedOrigins = (
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      const normalizedOrigin = origin
+        ? origin.replace(/\/+$/, "")
+        : null;
+
+      if (
+        !normalizedOrigin ||
+        allowedOrigins.includes(normalizedOrigin)
+      ) {
         return callback(null, true);
       }
 
@@ -47,7 +55,11 @@ app.use(
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+      "X-Workspace-Name",
+    ],
   })
 );
 
@@ -79,6 +91,7 @@ app.use("/load", loadRoutes);
 app.use("/pic", picRoutes);
 app.use("/verify", verifyRoutes);
 app.use("/subscriptions", subscriptionRoutes);
+app.use("/sharing", workspaceSharingRoutes);
 
 // ---------------------------------------------
 // HEALTH CHECK
@@ -145,6 +158,7 @@ const run = async () => {
       console.log(`Server listening on port ${PORT}`);
       console.log("Allowed frontend origins:", allowedOrigins);
       console.log("Razorpay webhook route registered.");
+      console.log("Workspace sharing routes registered.");
     });
   } catch (error) {
     console.error("Backend startup failed:", error.message);

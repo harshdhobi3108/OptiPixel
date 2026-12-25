@@ -25,6 +25,11 @@ const {
   LOCKOUT_MINUTES,
 } = require("../middleware/workspaceProtection");
 
+const {
+  ROLES,
+  getWorkspaceAccess,
+} = require("../middleware/workspaceAccess");
+
 // =============================================
 // STORAGE CONFIGURATION
 // =============================================
@@ -143,6 +148,177 @@ const getStorageDetails = (currentUser) => {
 };
 
 // =============================================
+// MONGODB ID HELPER
+// =============================================
+
+const getId = (value) => {
+  if (!value) return "";
+
+  if (typeof value === "object" && value._id) {
+    return String(value._id);
+  }
+
+  return String(value);
+};
+
+// =============================================
+// WORKSPACE PERMISSION HELPER
+// =============================================
+
+const hasPermission = (access, permission) => {
+  return Boolean(
+    access &&
+    Array.isArray(access.permissions) &&
+    access.permissions.includes(permission)
+  );
+};
+
+// =============================================
+// WORKSPACE COUNT HELPERS
+// =============================================
+
+// Accepted members only.
+// Workspace owner is stored separately in uid.
+const getMemberCount = (workspace) => {
+  return Array.isArray(workspace.members)
+    ? workspace.members.length
+    : 0;
+};
+
+// Only valid, unexpired pending invitations are counted.
+const getPendingInvitationCount = (
+  workspace,
+  now = new Date()
+) => {
+  if (!Array.isArray(workspace.invitations)) {
+    return 0;
+  }
+
+  return workspace.invitations.filter((invitation) => {
+    if (invitation.status !== "pending") {
+      return false;
+    }
+
+    if (!invitation.expiresAt) {
+      return false;
+    }
+
+    const expiryDate = new Date(invitation.expiresAt);
+
+    return (
+      !Number.isNaN(expiryDate.getTime()) &&
+      expiryDate > now
+    );
+  }).length;
+};
+
+// =============================================
+// WORKSPACE ACCESS HELPERS
+// =============================================
+
+const findOwnedWorkspace = async (userId, workspaceName) => {
+  return WS.findOne({
+    uid: userId,
+    name: workspaceName,
+  });
+};
+
+const findAccessibleWorkspace = async (
+  userId,
+  workspaceName
+) => {
+  try {
+    const workspace = await WS.findOne({
+      name: workspaceName,
+      $or: [
+        { uid: userId },
+        { "members.user": userId },
+      ],
+    });
+
+    if (!workspace) {
+      return null;
+    }
+
+    // getWorkspaceAccess is synchronous.
+    const access = getWorkspaceAccess(workspace, userId);
+
+    if (!hasPermission(access, "view")) {
+      return null;
+    }
+
+    return {
+      workspace,
+      access,
+    };
+  } catch (error) {
+    console.error("Find accessible workspace error:", error);
+    throw error;
+  }
+};
+
+const findAccessibleWorkspaceById = async (
+  userId,
+  workspaceId
+) => {
+  try {
+    const workspace = await WS.findOne({
+      _id: workspaceId,
+      $or: [
+        { uid: userId },
+        { "members.user": userId },
+      ],
+    });
+
+    if (!workspace) {
+      return null;
+    }
+
+    // getWorkspaceAccess is synchronous.
+    const access = getWorkspaceAccess(workspace, userId);
+
+    if (!hasPermission(access, "view")) {
+      return null;
+    }
+
+    return {
+      workspace,
+      access,
+    };
+  } catch (error) {
+    console.error(
+      "Find accessible workspace by ID error:",
+      error
+    );
+    throw error;
+  }
+};
+
+// =============================================
+// IMAGE HELPERS
+// =============================================
+
+const getWorkspaceImageNames = (workspace) => {
+  return (workspace.images || [])
+    .map((image) =>
+      typeof image === "string" ? image : image?.name
+    )
+    .filter(Boolean);
+};
+
+const getImageUploaderId = (image, workspace) => {
+  if (
+    typeof image === "object" &&
+    image?.uploadedBy
+  ) {
+    return getId(image.uploadedBy);
+  }
+
+  // Legacy images were charged to the workspace owner.
+  return getId(workspace.uid);
+};
+
+// =============================================
 // FILE CLEANUP
 // =============================================
 
@@ -153,7 +329,10 @@ const removeLocalFile = async (filename) => {
     await fs.unlink(path.join(UPLOAD_DIRECTORY, filename));
   } catch (error) {
     if (error.code !== "ENOENT") {
-      console.error("Local file cleanup failed:", error.message);
+      console.error(
+        "Local file cleanup failed:",
+        error.message
+      );
     }
   }
 };
@@ -163,7 +342,9 @@ const removeLocalFile = async (filename) => {
 // =============================================
 
 const deleteS3Images = async (filenames = []) => {
-  const uniqueFilenames = [...new Set(filenames)].filter(Boolean);
+  const uniqueFilenames = [
+    ...new Set(filenames),
+  ].filter(Boolean);
 
   if (!uniqueFilenames.length) return;
 
@@ -360,23 +541,110 @@ const addUserImageStats = async (userId, image) => {
   );
 };
 
-// =============================================
-// WORKSPACE LOOKUP
-// =============================================
+const removeUserImageStats = async (
+  userId,
+  imageNames
+) => {
+  const names = [...new Set(imageNames)].filter(Boolean);
 
-const findOwnedWorkspace = async (userId, workspaceName) => {
-  return WS.findOne({
-    uid: userId,
-    name: workspaceName,
-  });
+  if (!names.length) return;
+
+  await user.updateOne(
+    { _id: userId },
+    [
+      {
+        $set: {
+          img_count: {
+            $max: [
+              0,
+              {
+                $subtract: [
+                  { $ifNull: ["$img_count", 0] },
+                  names.length,
+                ],
+              },
+            ],
+          },
+          recent: {
+            $filter: {
+              input: { $ifNull: ["$recent", []] },
+              as: "image",
+              cond: {
+                $not: [
+                  {
+                    $in: [
+                      "$$image.name",
+                      names,
+                    ],
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    ]
+  );
 };
 
-const getWorkspaceImageNames = (workspace) => {
-  return (workspace.images || [])
-    .map((image) =>
-      typeof image === "string" ? image : image?.name
-    )
-    .filter(Boolean);
+// =============================================
+// GROUP STORAGE AND IMAGE STATS BY UPLOADER
+// =============================================
+
+const buildUploaderGroups = async (workspace) => {
+  const groups = new Map();
+
+  for (const image of workspace.images || []) {
+    const imageName =
+      typeof image === "string" ? image : image?.name;
+
+    if (!imageName) continue;
+
+    const uploaderId = getImageUploaderId(
+      image,
+      workspace
+    );
+
+    const imageSize =
+      typeof image === "string"
+        ? (
+            await s3
+              .headObject({
+                Bucket: BUCKET_NAME,
+                Key: image,
+              })
+              .promise()
+          ).ContentLength || 0
+        : await getImageSizeBytes(image);
+
+    if (!groups.has(uploaderId)) {
+      groups.set(uploaderId, {
+        userId: uploaderId,
+        bytes: 0,
+        imageNames: [],
+      });
+    }
+
+    const group = groups.get(uploaderId);
+
+    group.bytes += imageSize;
+    group.imageNames.push(imageName);
+  }
+
+  return [...groups.values()];
+};
+
+const releaseWorkspaceUploaderStats = async (groups) => {
+  for (const group of groups) {
+    if (group.bytes > 0) {
+      await releaseStorage(group.userId, group.bytes);
+    }
+
+    await removeUserImageStats(
+      group.userId,
+      group.imageNames
+    );
+  }
 };
 
 // =============================================
@@ -394,8 +662,10 @@ const verifyPasswordWithLockout = async (
     workspace.unlockBlockedUntil > now
   ) {
     const waitSeconds = Math.ceil(
-      (workspace.unlockBlockedUntil.getTime() - now.getTime()) /
-        1000
+      (
+        workspace.unlockBlockedUntil.getTime() -
+        now.getTime()
+      ) / 1000
     );
 
     return {
@@ -466,74 +736,83 @@ const verifyPasswordWithLockout = async (
 // ADD WORKSPACE
 // =============================================
 
-router.post("/addWS", authenticateToken, async (req, res) => {
-  try {
-    const name =
-      typeof req.body.name === "string"
-        ? req.body.name.trim()
-        : "";
+router.post(
+  "/addWS",
+  authenticateToken,
+  async (req, res) => {
+    try {
+      const name =
+        typeof req.body.name === "string"
+          ? req.body.name.trim()
+          : "";
 
-    if (!name || name.length > 13) {
-      return sendError(
-        res,
-        StatusCodes.BAD_REQUEST,
-        "Workspace name must be between 1 and 13 characters."
+      if (!name || name.length > 13) {
+        return sendError(
+          res,
+          StatusCodes.BAD_REQUEST,
+          "Workspace name must be between 1 and 13 characters."
+        );
+      }
+
+      const existingWorkspace = await findOwnedWorkspace(
+        req.user.id,
+        name
       );
-    }
 
-    const existingWorkspace = await findOwnedWorkspace(
-      req.user.id,
-      name
-    );
+      if (existingWorkspace) {
+        return sendError(
+          res,
+          StatusCodes.CONFLICT,
+          "A workspace with this name already exists."
+        );
+      }
 
-    if (existingWorkspace) {
-      return sendError(
-        res,
-        StatusCodes.CONFLICT,
-        "A workspace with this name already exists."
-      );
-    }
-
-    const workspace = await WS.create({
-      name,
-      uid: req.user.id,
-      images: [],
-      isLocked: false,
-    });
-
-    return res.status(StatusCodes.CREATED).json({
-      message: "Workspace added successfully!",
-      data: {
-        _id: workspace._id,
-        name: workspace.name,
+      const workspace = await WS.create({
+        name,
+        uid: req.user.id,
+        images: [],
         isLocked: false,
-        imageCount: 0,
-        createdAt: workspace.createdAt,
-        updatedAt: workspace.updatedAt,
-      },
-      success: true,
-    });
-  } catch (error) {
-    console.error("Add workspace error:", error);
+      });
 
-    if (error.code === 11000) {
+      return res.status(StatusCodes.CREATED).json({
+        message: "Workspace added successfully!",
+        data: {
+          _id: workspace._id,
+          name: workspace.name,
+          isLocked: false,
+          imageCount: 0,
+          memberCount: 0,
+          pendingInvitationCount: 0,
+          role: ROLES.OWNER,
+          isOwner: true,
+          createdAt: workspace.createdAt,
+          updatedAt: workspace.updatedAt,
+        },
+        success: true,
+      });
+    } catch (error) {
+      console.error("Add workspace error:", error);
+
+      if (error.code === 11000) {
+        return sendError(
+          res,
+          StatusCodes.CONFLICT,
+          "A workspace with this name already exists."
+        );
+      }
+
       return sendError(
         res,
-        StatusCodes.CONFLICT,
-        "A workspace with this name already exists."
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Unable to create workspace."
       );
     }
-
-    return sendError(
-      res,
-      StatusCodes.INTERNAL_SERVER_ERROR,
-      "Unable to create workspace."
-    );
   }
-});
+);
 
 // =============================================
 // UPLOAD IMAGE
+// OWNER + EDITOR
 // =============================================
 
 router.post(
@@ -554,16 +833,26 @@ router.post(
         );
       }
 
-      const workspace = await findOwnedWorkspace(
+      const result = await findAccessibleWorkspace(
         req.user.id,
         workspaceName
       );
 
-      if (!workspace) {
+      if (!result) {
         return sendError(
           res,
           StatusCodes.NOT_FOUND,
-          "Workspace not found."
+          "Workspace not found or you do not have access."
+        );
+      }
+
+      const { workspace, access } = result;
+
+      if (!hasPermission(access, "upload")) {
+        return sendError(
+          res,
+          StatusCodes.FORBIDDEN,
+          "You do not have permission to upload images to this workspace."
         );
       }
 
@@ -614,12 +903,14 @@ router.post(
 
       res.once("finish", () => {
         if (req.file?.filename) {
-          removeLocalFile(req.file.filename).catch((cleanupError) => {
-            console.error(
-              "Temporary upload cleanup failed:",
-              cleanupError.message
-            );
-          });
+          removeLocalFile(req.file.filename).catch(
+            (cleanupError) => {
+              console.error(
+                "Temporary upload cleanup failed:",
+                cleanupError.message
+              );
+            }
+          );
         }
       });
 
@@ -670,17 +961,29 @@ router.post(
         );
       }
 
-      workspace = await WS.findOne({
-        _id: req.authorizedWorkspaceId,
-        uid: req.user.id,
-        name: workspaceName,
-      });
+      const result = await findAccessibleWorkspaceById(
+        req.user.id,
+        req.authorizedWorkspaceId
+      );
 
-      if (!workspace) {
+      if (
+        !result ||
+        result.workspace.name !== workspaceName
+      ) {
         return sendError(
           res,
           StatusCodes.NOT_FOUND,
           "Workspace not found."
+        );
+      }
+
+      workspace = result.workspace;
+
+      if (!hasPermission(result.access, "upload")) {
+        return sendError(
+          res,
+          StatusCodes.FORBIDDEN,
+          "You no longer have permission to upload to this workspace."
         );
       }
 
@@ -750,6 +1053,7 @@ router.post(
         uploadedAt: new Date(),
         size: (fileSizeBytes / MB).toFixed(2),
         sizeBytes: fileSizeBytes,
+        uploadedBy: req.user.id,
       };
 
       await s3
@@ -763,9 +1067,39 @@ router.post(
 
       uploadedToS3 = true;
 
-      workspace.images.push(newImage);
-      await workspace.save();
+      // Re-check the user's role immediately before saving.
+      const latestWorkspace = await WS.findById(workspace._id);
 
+      if (!latestWorkspace) {
+        throw new Error("Workspace was deleted during upload.");
+      }
+
+      const latestAccess = getWorkspaceAccess(
+        latestWorkspace,
+        req.user.id
+      );
+
+      if (!hasPermission(latestAccess, "upload")) {
+        throw new Error(
+          "Workspace upload permission was revoked."
+        );
+      }
+
+      if (
+        !(await requireWorkspaceUnlock(
+          req,
+          res,
+          latestWorkspace,
+          req.user.id
+        ))
+      ) {
+        throw new Error("Workspace unlock expired during upload.");
+      }
+
+      latestWorkspace.images.push(newImage);
+      await latestWorkspace.save();
+
+      workspace = latestWorkspace;
       workspaceUpdated = true;
 
       const statsResult = await addUserImageStats(
@@ -785,6 +1119,7 @@ router.post(
         imageName,
         userId: req.user.id,
         workspace: workspaceName,
+        role: latestAccess.role,
         uploadedBytes: fileSizeBytes,
       });
 
@@ -800,18 +1135,9 @@ router.post(
 
       if (userStatsUpdated && imageName) {
         try {
-          await user.updateOne(
-            { _id: req.user.id },
-            {
-              $inc: {
-                img_count: -1,
-              },
-              $pull: {
-                recent: {
-                  name: imageName,
-                },
-              },
-            }
+          await removeUserImageStats(
+            req.user.id,
+            [imageName]
           );
         } catch (rollbackError) {
           reservationSafeToRelease = false;
@@ -828,7 +1154,7 @@ router.post(
           const rollbackResult = await WS.updateOne(
             {
               _id: workspace._id,
-              uid: req.user.id,
+              "images.name": imageName,
             },
             {
               $pull: {
@@ -876,6 +1202,10 @@ router.post(
         }
       }
 
+      if (res.headersSent) {
+        return;
+      }
+
       return sendError(
         res,
         StatusCodes.INTERNAL_SERVER_ERROR,
@@ -891,6 +1221,7 @@ router.post(
 
 // =============================================
 // DELETE WORKSPACE
+// OWNER ONLY
 // =============================================
 
 router.delete(
@@ -907,7 +1238,7 @@ router.delete(
         return sendError(
           res,
           StatusCodes.NOT_FOUND,
-          "Workspace not found."
+          "Workspace not found or you are not its owner."
         );
       }
 
@@ -924,27 +1255,17 @@ router.delete(
 
       const imageNames = getWorkspaceImageNames(workspace);
 
-      let totalStorageBytes = 0;
-
-      for (const image of workspace.images || []) {
-        if (typeof image === "string") {
-          const result = await s3
-            .headObject({
-              Bucket: BUCKET_NAME,
-              Key: image,
-            })
-            .promise();
-
-          totalStorageBytes += result.ContentLength || 0;
-        } else {
-          totalStorageBytes += await getImageSizeBytes(image);
-        }
-      }
+      const uploaderGroups = await buildUploaderGroups(
+        workspace
+      );
 
       try {
         await deleteS3Images(imageNames);
       } catch (s3Error) {
-        console.error("Workspace S3 cleanup failed:", s3Error);
+        console.error(
+          "Workspace S3 cleanup failed:",
+          s3Error
+        );
 
         return sendError(
           res,
@@ -971,64 +1292,36 @@ router.delete(
         );
       }
 
-      await user.updateOne(
-        { _id: req.user.id },
-        [
-          {
-            $set: {
-              storageUsedBytes: {
-                $max: [
-                  0,
-                  {
-                    $subtract: [
-                      { $ifNull: ["$storageUsedBytes", 0] },
-                      totalStorageBytes,
-                    ],
-                  },
-                ],
-              },
+      try {
+        await releaseWorkspaceUploaderStats(uploaderGroups);
+      } catch (statsError) {
+        console.error(
+          "Workspace uploader storage/statistics cleanup failed:",
+          statsError
+        );
 
-              img_count: {
-                $max: [
-                  0,
-                  {
-                    $subtract: [
-                      { $ifNull: ["$img_count", 0] },
-                      imageNames.length,
-                    ],
-                  },
-                ],
-              },
-
-              recent: {
-                $filter: {
-                  input: { $ifNull: ["$recent", []] },
-                  as: "image",
-                  cond: {
-                    $not: [
-                      {
-                        $in: [
-                          "$$image.name",
-                          imageNames,
-                        ],
-                      },
-                    ],
-                  },
-                },
-              },
-            },
-          },
-        ]
-      );
+        return sendError(
+          res,
+          StatusCodes.INTERNAL_SERVER_ERROR,
+          "Workspace was deleted, but some uploader storage statistics could not be updated. Please contact support."
+        );
+      }
 
       clearWorkspaceUnlock(res, workspace._id);
+
+      const releasedStorageBytes = uploaderGroups.reduce(
+        (total, group) => total + group.bytes,
+        0
+      );
 
       return res.status(StatusCodes.OK).json({
         message:
           "Workspace and all associated images deleted successfully.",
         deletedImages: imageNames.length,
-        releasedStorageBytes: totalStorageBytes,
-        releasedStorage: formatStorage(totalStorageBytes),
+        releasedStorageBytes,
+        releasedStorage: formatStorage(
+          releasedStorageBytes
+        ),
         success: true,
       });
     } catch (error) {
@@ -1045,6 +1338,7 @@ router.delete(
 
 // =============================================
 // DELETE IMAGE
+// OWNER + EDITOR
 // =============================================
 
 router.delete(
@@ -1054,16 +1348,26 @@ router.delete(
     try {
       const { WSname, picName } = req.params;
 
-      const workspace = await findOwnedWorkspace(
+      const result = await findAccessibleWorkspace(
         req.user.id,
         WSname
       );
 
-      if (!workspace) {
+      if (!result) {
         return sendError(
           res,
           StatusCodes.NOT_FOUND,
-          "Workspace not found."
+          "Workspace not found or you do not have access."
+        );
+      }
+
+      const { workspace, access } = result;
+
+      if (!hasPermission(access, "deleteImage")) {
+        return sendError(
+          res,
+          StatusCodes.FORBIDDEN,
+          "You do not have permission to delete images."
         );
       }
 
@@ -1092,6 +1396,11 @@ router.delete(
         );
       }
 
+      const uploaderId = getImageUploaderId(
+        image,
+        workspace
+      );
+
       const imageSizeBytes =
         typeof image === "string"
           ? (
@@ -1104,10 +1413,66 @@ router.delete(
             ).ContentLength || 0
           : await getImageSizeBytes(image);
 
+      // Re-check permissions BEFORE deleting the S3 object.
+      const latestWorkspace = await WS.findById(
+        workspace._id
+      );
+
+      if (!latestWorkspace) {
+        return sendError(
+          res,
+          StatusCodes.NOT_FOUND,
+          "Workspace no longer exists."
+        );
+      }
+
+      const latestAccess = getWorkspaceAccess(
+        latestWorkspace,
+        req.user.id
+      );
+
+      if (!hasPermission(latestAccess, "deleteImage")) {
+        return sendError(
+          res,
+          StatusCodes.FORBIDDEN,
+          "Your permission to delete images has changed. Please contact the workspace owner."
+        );
+      }
+
+      const latestImage = (
+        latestWorkspace.images || []
+      ).find(
+        (item) =>
+          (typeof item === "string" ? item : item?.name) ===
+          picName
+      );
+
+      if (!latestImage) {
+        return sendError(
+          res,
+          StatusCodes.NOT_FOUND,
+          "Image no longer exists in this workspace."
+        );
+      }
+
+      if (
+        !(await requireWorkspaceUnlock(
+          req,
+          res,
+          latestWorkspace,
+          req.user.id
+        ))
+      ) {
+        return;
+      }
+
       try {
         await deleteS3Image(picName);
       } catch (s3Error) {
-        console.error("S3 image deletion failed:", s3Error);
+        console.error(
+          "S3 image deletion failed:",
+          s3Error
+        );
 
         return sendError(
           res,
@@ -1116,55 +1481,24 @@ router.delete(
         );
       }
 
-      workspace.images = workspace.images.filter(
+      latestWorkspace.images = (
+        latestWorkspace.images || []
+      ).filter(
         (item) =>
           (typeof item === "string" ? item : item?.name) !==
           picName
       );
 
-      await workspace.save();
+      await latestWorkspace.save();
 
-      await user.updateOne(
-        { _id: req.user.id },
-        [
-          {
-            $set: {
-              storageUsedBytes: {
-                $max: [
-                  0,
-                  {
-                    $subtract: [
-                      { $ifNull: ["$storageUsedBytes", 0] },
-                      imageSizeBytes,
-                    ],
-                  },
-                ],
-              },
+      await releaseStorage(
+        uploaderId,
+        imageSizeBytes
+      );
 
-              img_count: {
-                $max: [
-                  0,
-                  {
-                    $subtract: [
-                      { $ifNull: ["$img_count", 0] },
-                      1,
-                    ],
-                  },
-                ],
-              },
-
-              recent: {
-                $filter: {
-                  input: { $ifNull: ["$recent", []] },
-                  as: "image",
-                  cond: {
-                    $ne: ["$$image.name", picName],
-                  },
-                },
-              },
-            },
-          },
-        ]
+      await removeUserImageStats(
+        uploaderId,
+        [picName]
       );
 
       return res.status(StatusCodes.OK).json({
@@ -1187,6 +1521,7 @@ router.delete(
 
 // =============================================
 // EDIT WORKSPACE
+// OWNER ONLY
 // =============================================
 
 router.patch(
@@ -1307,8 +1642,11 @@ router.get(
       });
 
       const lockedWorkspaces = await WS.find({
-        uid: req.user.id,
         isLocked: true,
+        $or: [
+          { uid: req.user.id },
+          { "members.user": req.user.id },
+        ],
       }).select("images");
 
       const lockedImageNames = new Set(
@@ -1317,7 +1655,9 @@ router.get(
         )
       );
 
-      const recentImages = [...(currentUser.recent || [])]
+      const recentImages = [
+        ...(currentUser.recent || []),
+      ]
         .filter(
           (image) => !lockedImageNames.has(image.name)
         )
@@ -1369,6 +1709,7 @@ router.get(
 
 // =============================================
 // GET ALL WORKSPACES
+// OWNED + SHARED
 // =============================================
 
 router.get(
@@ -1376,22 +1717,75 @@ router.get(
   authenticateToken,
   async (req, res) => {
     try {
+      const now = new Date();
+
       const workspaces = await WS.find({
-        uid: req.user.id,
+        $or: [
+          { uid: req.user.id },
+          { "members.user": req.user.id },
+        ],
       })
-        .select("name isLocked createdAt updatedAt images")
+        .select(
+          "uid name isLocked createdAt updatedAt images members invitations"
+        )
+        .populate("uid", "username name email")
         .lean();
 
-      const safeWorkspaces = workspaces.map((workspace) => ({
-        _id: workspace._id,
-        name: workspace.name,
-        isLocked: Boolean(workspace.isLocked),
-        imageCount: Array.isArray(workspace.images)
-          ? workspace.images.length
-          : 0,
-        createdAt: workspace.createdAt,
-        updatedAt: workspace.updatedAt,
-      }));
+      const safeWorkspaces = workspaces
+        .map((workspace) => {
+          const isOwner =
+            getId(workspace.uid) === String(req.user.id);
+
+          const member = (workspace.members || []).find(
+            (item) =>
+              getId(item.user) === String(req.user.id)
+          );
+
+          const role = isOwner
+            ? ROLES.OWNER
+            : member?.role;
+
+          if (
+            !isOwner &&
+            ![ROLES.EDITOR, ROLES.VIEWER].includes(role)
+          ) {
+            return null;
+          }
+
+          const memberCount = getMemberCount(workspace);
+
+          const pendingInvitationCount =
+            isOwner
+              ? getPendingInvitationCount(workspace, now)
+              : 0;
+
+          return {
+            _id: workspace._id,
+            name: workspace.name,
+            isLocked: Boolean(workspace.isLocked),
+
+            imageCount: Array.isArray(workspace.images)
+              ? workspace.images.length
+              : 0,
+
+            memberCount,
+            pendingInvitationCount,
+
+            role,
+            isOwner,
+
+            owner: workspace.uid
+              ? {
+                  username: workspace.uid.username || "",
+                  name: workspace.uid.name || "",
+                }
+              : null,
+
+            createdAt: workspace.createdAt,
+            updatedAt: workspace.updatedAt,
+          };
+        })
+        .filter(Boolean);
 
       return res.status(StatusCodes.OK).json({
         message: "Workspaces retrieved.",
@@ -1412,6 +1806,7 @@ router.get(
 
 // =============================================
 // UNLOCK WORKSPACE
+// OWNER + MEMBER
 // =============================================
 
 router.post(
@@ -1419,22 +1814,32 @@ router.post(
   authenticateToken,
   async (req, res) => {
     try {
-      const workspace = await WS.findOne({
-        uid: req.user.id,
-        name: req.params.WSname,
-      }).select(
-        "+passwordHash +failedUnlockAttempts +unlockBlockedUntil"
+      const result = await findAccessibleWorkspace(
+        req.user.id,
+        req.params.WSname
       );
 
-      if (!workspace) {
+      if (!result) {
         return sendError(
           res,
           StatusCodes.NOT_FOUND,
-          "Workspace not found."
+          "Workspace not found or you do not have access."
         );
       }
 
-      if (!workspace.isLocked || !workspace.passwordHash) {
+      const { workspace } = result;
+
+      const protectedWorkspace = await WS.findById(
+        workspace._id
+      ).select(
+        "+passwordHash +failedUnlockAttempts +unlockBlockedUntil"
+      );
+
+      if (
+        !protectedWorkspace ||
+        !protectedWorkspace.isLocked ||
+        !protectedWorkspace.passwordHash
+      ) {
         return sendError(
           res,
           StatusCodes.CONFLICT,
@@ -1443,7 +1848,7 @@ router.post(
       }
 
       const verification = await verifyPasswordWithLockout(
-        workspace,
+        protectedWorkspace,
         req.body?.password
       );
 
@@ -1457,7 +1862,7 @@ router.post(
 
       await issueWorkspaceUnlock(
         res,
-        workspace,
+        protectedWorkspace,
         req.user.id
       );
 
@@ -1482,6 +1887,7 @@ router.post(
 
 // =============================================
 // LOCK WORKSPACE WHEN LEAVING
+// OWNER + MEMBER
 // =============================================
 
 router.post(
@@ -1489,22 +1895,23 @@ router.post(
   authenticateToken,
   async (req, res) => {
     try {
-      const workspace = await findOwnedWorkspace(
+      const result = await findAccessibleWorkspace(
         req.user.id,
         req.params.WSname
       );
 
-      if (!workspace) {
+      if (!result) {
         return sendError(
           res,
           StatusCodes.NOT_FOUND,
-          "Workspace not found."
+          "Workspace not found or you do not have access."
         );
       }
 
-      // Clear only this workspace's HttpOnly unlock cookie.
-      // Do not change workspace.isLocked or its password.
-      clearWorkspaceUnlock(res, workspace._id);
+      clearWorkspaceUnlock(
+        res,
+        result.workspace._id
+      );
 
       return res.status(StatusCodes.OK).json({
         success: true,
@@ -1524,6 +1931,7 @@ router.post(
 
 // =============================================
 // SET OR CHANGE WORKSPACE PASSWORD
+// OWNER ONLY
 // =============================================
 
 router.post(
@@ -1542,7 +1950,7 @@ router.post(
         return sendError(
           res,
           StatusCodes.NOT_FOUND,
-          "Workspace not found."
+          "Workspace not found or you are not its owner."
         );
       }
 
@@ -1616,6 +2024,7 @@ router.post(
 
 // =============================================
 // REMOVE WORKSPACE PASSWORD
+// OWNER ONLY
 // =============================================
 
 router.delete(
@@ -1634,7 +2043,7 @@ router.delete(
         return sendError(
           res,
           StatusCodes.NOT_FOUND,
-          "Workspace not found."
+          "Workspace not found or you are not its owner."
         );
       }
 
@@ -1694,6 +2103,7 @@ router.delete(
 
 // =============================================
 // GET SINGLE WORKSPACE
+// OWNER + MEMBER
 // =============================================
 
 router.get(
@@ -1701,20 +2111,20 @@ router.get(
   authenticateToken,
   async (req, res) => {
     try {
-      const workspace = await WS.findOne({
-        uid: req.user.id,
-        name: req.params.WSname,
-      }).select(
-        "-uid -__v -passwordHash -failedUnlockAttempts -unlockBlockedUntil"
+      const result = await findAccessibleWorkspace(
+        req.user.id,
+        req.params.WSname
       );
 
-      if (!workspace) {
+      if (!result) {
         return sendError(
           res,
           StatusCodes.NOT_FOUND,
-          "Workspace not found."
+          "Workspace not found or you do not have access."
         );
       }
+
+      const { workspace, access } = result;
 
       if (
         !(await requireWorkspaceUnlock(
@@ -1727,16 +2137,49 @@ router.get(
         return;
       }
 
+      const now = new Date();
+
+      const memberCount = getMemberCount(workspace);
+
+      // Only workspace owners should receive invitation counts.
+      const pendingInvitationCount = access.isOwner
+        ? getPendingInvitationCount(workspace, now)
+        : 0;
+
       const safeWorkspace = workspace.toObject();
 
       delete safeWorkspace.passwordHash;
       delete safeWorkspace.failedUnlockAttempts;
       delete safeWorkspace.unlockBlockedUntil;
 
+      // Never expose invitation tokens or private invitation data.
+      delete safeWorkspace.invitations;
+
+      const owner = await user
+        .findById(workspace.uid)
+        .select("username name")
+        .lean();
+
       return res.status(StatusCodes.OK).json({
         success: true,
         message: "Workspace retrieved.",
-        data: safeWorkspace,
+        data: {
+          ...safeWorkspace,
+
+          memberCount,
+          pendingInvitationCount,
+
+          role: access.role,
+          isOwner: access.isOwner,
+          permissions: access.permissions,
+
+          owner: owner
+            ? {
+                username: owner.username || "",
+                name: owner.name || "",
+              }
+            : null,
+        },
       });
     } catch (error) {
       console.error("Get workspace error:", error);
