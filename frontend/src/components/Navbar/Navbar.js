@@ -139,7 +139,7 @@ const Navbar = () => {
       // Call the deployed backend logout endpoint.
       // The user routes are mounted at /user.
       await axios.post(
-        `${API_URL}/user/logout`,
+        `${API_URL}/logout`,
         {},
         {
           withCredentials: true,
