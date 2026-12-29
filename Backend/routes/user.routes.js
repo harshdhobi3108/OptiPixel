@@ -23,6 +23,19 @@ const googleClient = new OAuth2Client(
 // SHARED AUTH HELPERS
 // ---------------------------------------------
 
+// Keep cookie options consistent when setting and clearing cookies.
+const getAuthCookieOptions = () => {
+  const isProduction = process.env.NODE_ENV === "production";
+
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
+    maxAge: 24 * 60 * 60 * 1000,
+  };
+};
+
 const issueAuthCookie = (res, userId) => {
   if (!process.env.ACCESS_TOKEN_SECRET) {
     throw new Error("ACCESS_TOKEN_SECRET is missing");
@@ -34,13 +47,11 @@ const issueAuthCookie = (res, userId) => {
     { expiresIn: "1d" }
   );
 
-  res.cookie("accessToken", accessToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 24 * 60 * 60 * 1000,
-  });
+  res.cookie(
+    "accessToken",
+    accessToken,
+    getAuthCookieOptions()
+  );
 };
 
 const verifyGoogleCredential = async (credential) => {
@@ -439,12 +450,11 @@ router.post("/logout", authenticateToken, async (req, res) => {
       });
     }
 
-    res.clearCookie("accessToken", {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-    });
+    // Clear the cookie using the same options used when issuing it.
+    res.clearCookie(
+      "accessToken",
+      getAuthCookieOptions()
+    );
 
     return res.status(StatusCodes.OK).json({
       success: true,
