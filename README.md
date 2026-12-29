@@ -1,209 +1,220 @@
+ <div align="center">
+
 # ✦ OptiPixel
 
 ### Your images. Your workspace. Your creative flow.
 
-<p align="center">
-  **A modern image management and collaborative workspace platform.**
-  <br />
-  Upload, organize, protect, and share your visual assets — all from one beautifully designed space.
-</p>
+**A modern image management and collaborative workspace platform.**
 
-<p align="center">
-  <a href="https://optipixelapp.vercel.app/"><strong>↗ Live Application</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://optipixel-backend.vercel.app/health">API Status</a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/harshdhobi3108/OptiPixel">Source Code</a>
-</p>
+Upload, organize, protect, and share your visual assets — all from one beautifully designed workspace.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 18" />
-  <img src="https://img.shields.io/badge/Node.js-Backend-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
-  <img src="https://img.shields.io/badge/Express.js-API-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express" />
-  <img src="https://img.shields.io/badge/MongoDB-Database-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
-  <img src="https://img.shields.io/badge/Deployed-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
-</p>
+[**↗ Launch OptiPixel**](https://optipixelapp.vercel.app/) · [API Health](https://optipixel-backend.vercel.app/health) · [GitHub Repository](https://github.com/harshdhobi3108/OptiPixel)
+
+![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=111111)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![AWS S3](https://img.shields.io/badge/AWS_S3-232F3E?style=for-the-badge&logo=amazons3&logoColor=white)
+![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+
+</div>
 
 ---
 
-## ◈ The idea
+## ✦ The Vision
 
 Managing visual assets shouldn't feel like managing files.
 
-**OptiPixel** brings image storage, workspace organization, access protection, and collaboration together in one platform. It is designed to make working with images simpler, more organized, and more secure.
+**OptiPixel** is a full-stack image management platform designed to make storing, organizing, and collaborating on visual content effortless.
 
-Whether you're managing personal uploads or collaborating with a team, OptiPixel gives your assets a dedicated place to live.
+Whether you're managing personal images or working on team projects, OptiPixel gives your assets a structured, secure, and collaborative environment.
 
-## ✦ What you can do
+Built with React, Node.js, Express, and MongoDB, with cloud storage and integrated subscription management.
 
-<table>
-<tr>
-<td width="50%" valign="top">
+## ◈ Inside OptiPixel
 
-### ◉ Image Management
+### 01 — Image Management
 
-Upload and manage your visual assets with a streamlined workflow.
+Keep your visual assets organized and accessible.
 
-- Upload JPG, PNG, and WebP images
-- View and organize uploaded images
-- Track image metadata and storage usage
-- Secure cloud-based image storage
+- Upload JPG, PNG, and WebP images.
+- Secure cloud-based image storage using AWS S3.
+- Image metadata and upload tracking.
+- Storage usage monitoring.
+- Image management and deletion.
 
-</td>
-<td width="50%" valign="top">
+### 02 — Creative Workspaces
 
-### ▦ Workspace Organization
+Every project deserves its own space.
 
-Keep projects and images organized in dedicated workspaces.
+- Create and manage multiple workspaces.
+- Organize images by project.
+- Password-protected workspaces.
+- Controlled access to private workspaces.
+- Workspace-specific image management.
 
-- Create and manage workspaces
-- Organize images by project
-- Password-protect workspaces
-- Control access to protected spaces
+### 03 — Team Collaboration
 
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
+Work together without losing control.
 
-### ⇄ Team Collaboration
+- Invite members through email.
+- Role-based access control.
+- Owner, Editor, and Viewer roles.
+- Invitation acceptance workflow.
+- Workspace member management.
 
-Share workspaces and collaborate with other users.
+### 04 — Authentication & Security
 
-- Invite members through email
-- Owner, Editor, and Viewer roles
-- Manage workspace membership
-- Invitation-based access
+Security is built into the application.
 
-</td>
-<td width="50%" valign="top">
+- Email and password authentication.
+- Google OAuth integration.
+- JWT-based authentication.
+- HTTP-only authentication cookies.
+- Protected API routes.
+- Workspace password protection.
+- Failed unlock attempt protection.
 
-### ◈ Authentication & Security
+### 05 — Subscription Management
 
-Built with secure authentication and access control.
+Storage that scales with your needs.
 
-- Email and password authentication
-- Google OAuth integration
-- JWT-based authentication
-- HTTP-only authentication cookies
-- Protected workspace access
+- Free, Pro, and Business plans.
+- Monthly and yearly billing.
+- Razorpay subscription integration.
+- Subscription verification and synchronization.
+- Plan-based storage limits.
 
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
+### 06 — Dashboard Experience
 
-### ✧ Subscription Plans
+Everything important, in one place.
 
-Flexible storage options for different needs.
+- Image and workspace summaries.
+- Recent uploads.
+- Storage consumption.
+- Subscription information.
+- Account and profile management.
 
-- Free, Pro, and Business plans
-- Monthly and yearly billing
-- Razorpay subscription integration
-- Subscription and storage tracking
+---
 
-</td>
-<td width="50%" valign="top">
-
-### ◫ Dashboard
-
-A centralized overview of your creative workspace.
-
-- Image and workspace statistics
-- Recent uploads
-- Storage consumption
-- Subscription information
-
-</td>
-</tr>
-</table>
-
-## ◈ Storage plans
+## ✧ Storage Plans
 
 | Plan | Storage | Billing |
-|:---|:---:|:---|
+|---|---:|---|
 | Free | 500 MB | Free |
 | Pro | 5 GB | Monthly / Yearly |
 | Business | 20 GB | Monthly / Yearly |
 
-*Plan availability and pricing are managed by the application.*
+*Visit the live application for current subscription pricing and availability.*
 
-## ✦ Technology
-
-OptiPixel uses a modern full-stack JavaScript architecture.
+## ◈ Technology Stack
 
 | Layer | Technologies |
-|:---|:---|
-| Frontend | React 18, React Router, Axios |
-| UI | Material UI Icons, Lucide, React Toastify |
-| Backend | Node.js, Express.js |
+|---|---|
+| Frontend | React 18, React Router |
+| UI & Styling | CSS, Material UI Icons, Lucide |
+| API | Node.js, Express.js |
 | Database | MongoDB, Mongoose |
 | Authentication | JWT, bcrypt, Google OAuth |
 | Image Processing | Multer, Sharp |
 | Cloud Storage | AWS S3 |
 | Payments | Razorpay |
-| Email | Nodemailer |
+| Email | Nodemailer and configured email services |
 | Deployment | Vercel |
 
-## ◈ How it works
+## ✦ System Architecture
 
-```mermaid
+The application follows a client-server architecture. The React frontend communicates with the Express backend, which handles authentication, business logic, database operations, image storage, and third-party integrations.
+
+\`\`\`mermaid
 flowchart TD
-    A["User"] --> B["React Frontend"]
-    B --> C["Express API"]
-    C --> D[("MongoDB")]
-    C --> E["AWS S3"]
-    C --> F["Authentication & Access Control"]
-    C --> G["Razorpay"]
-    C --> H["Email Service"]
-```
+    U([User]) --> FE[React Frontend]
+    FE --> API[Express Backend API]
 
-The frontend communicates with the Express API. The backend manages user authentication, workspace permissions, image metadata, subscriptions, and integrations with cloud services.
+    API --> AUTH[Authentication & Authorization]
+    AUTH --> DB[(MongoDB)]
 
-## ✧ Project structure
+    API --> DB
+    API --> S3[(AWS S3 Storage)]
+    API --> PAY[Razorpay]
+    API --> EMAIL[Email Service]
 
-```text
+    style U fill:#ff8a50,color:#111
+    style FE fill:#20201e,color:#f4f0e8
+    style API fill:#20201e,color:#f4f0e8
+    style DB fill:#20201e,color:#f4f0e8
+    style S3 fill:#20201e,color:#f4f0e8
+    style AUTH fill:#20201e,color:#f4f0e8
+    style PAY fill:#20201e,color:#f4f0e8
+    style EMAIL fill:#20201e,color:#f4f0e8
+\`\`\`
+
+## ◫ Project Structure
+
+\`\`\`text
 OptiPixel/
 │
 ├── Backend/
-│   ├── middleware/       # Authentication and access middleware
-│   ├── routes/           # API endpoints
-│   ├── schemas/          # Mongoose models
-│   ├── uploads/          # Temporary upload handling
-│   └── index.js          # Express application entry point
+│   ├── middleware/
+│   │   └── Authentication & access control
+│   │
+│   ├── routes/
+│   │   └── API endpoints
+│   │
+│   ├── schemas/
+│   │   └── MongoDB data models
+│   │
+│   ├── index.js
+│   └── package.json
 │
 ├── frontend/
 │   ├── public/
-│   └── src/
-│       ├── components/   # Reusable UI components
-│       ├── context/      # Application context
-│       ├── pages/        # Application pages
-│       └── App.js
+│   │
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── pages/
+│   │   ├── App.js
+│   │   └── ...
+│   │
+│   └── package.json
 │
 ├── .gitignore
 └── README.md
-```
+\`\`\`
 
-## ◈ Run it locally
+## ⚡ Getting Started
+
+Follow these steps to run OptiPixel locally.
+
+### Prerequisites
+
+- Node.js and npm.
+- MongoDB database.
+- AWS S3 bucket and credentials.
+- Google OAuth credentials (optional).
+- Razorpay credentials (for payment testing).
+- Email service credentials (for invitations and email workflows).
 
 ### 1. Clone the repository
 
-```bash
+\`\`\`bash
 git clone https://github.com/harshdhobi3108/OptiPixel.git
 cd OptiPixel
-```
+\`\`\`
 
 ### 2. Configure the backend
 
-```bash
+\`\`\`bash
 cd Backend
 npm install
-```
+\`\`\`
 
-Create a `.env` file inside `Backend/`:
+Create a `.env` file inside the `Backend` directory.
 
-```env
+\`\`\`env
 PORT=4000
+
 MONGODB_URI=your_mongodb_connection_string
 
 ACCESS_TOKEN_SECRET=your_access_token_secret
@@ -213,6 +224,7 @@ FRONTEND_URL=http://localhost:3000
 
 GOOGLE_CLIENT_ID=your_google_client_id
 
+# Email configuration
 SMTP_HOST=your_smtp_host
 SMTP_PORT=your_smtp_port
 SMTP_SECURE=false
@@ -220,98 +232,112 @@ SMTP_USER=your_smtp_username
 SMTP_PASS=your_smtp_password
 SMTP_FROM=your_sender_email
 
-AWS_ACCESS_KEY_ID=your_aws_access_key
-AWS_SECRET_ACCESS_KEY=your_aws_secret_key
-AWS_REGION=your_aws_region
-
+# Razorpay configuration
 RAZORPAY_KEY_ID=your_razorpay_key_id
 RAZORPAY_KEY_SECRET=your_razorpay_key_secret
-RAZORPAY_WEBHOOK_SECRET=your_razorpay_webhook_secret
-```
+RAZORPAY_WEBHOOK_SECRET=your_webhook_secret
 
-> Configure the AWS S3 and other environment variable names according to the backend configuration in your deployment.
+# Add AWS S3 credentials using the exact
+# environment variable names expected by the backend.
+\`\`\`
 
 Start the backend:
 
-```bash
+\`\`\`bash
 npm run dev
-```
+\`\`\`
 
-The backend runs at `http://localhost:4000`.
+Backend runs at:
+
+`http://localhost:4000`
 
 ### 3. Configure the frontend
 
-Open a new terminal:
+Open another terminal:
 
-```bash
+\`\`\`bash
 cd frontend
 npm install
-```
+\`\`\`
 
-Create `.env` inside `frontend/`:
+Create a `.env` file inside the `frontend` directory.
 
-```env
+\`\`\`env
 REACT_APP_API_URL=http://localhost:4000
 REACT_APP_GOOGLE_CLIENT_ID=your_google_client_id
-```
+\`\`\`
 
 Start the frontend:
 
-```bash
+\`\`\`bash
 npm run dev
-```
+\`\`\`
 
-The frontend runs at `http://localhost:3000`.
+Frontend runs at:
 
-## ✦ Deployment
+`http://localhost:3000`
 
-| Application | Platform | URL |
-|:---|:---|:---|
+> **Note:** Use the exact AWS and email environment variable names defined in the backend configuration. Never commit real credentials or `.env` files.
+
+## ☁ Deployment
+
+OptiPixel is deployed using Vercel.
+
+| Component | Platform | URL |
+|---|---|---|
 | Frontend | Vercel | [optipixelapp.vercel.app](https://optipixelapp.vercel.app/) |
 | Backend | Vercel | [optipixel-backend.vercel.app](https://optipixel-backend.vercel.app/) |
-| API Health | Vercel | [Check API](https://optipixel-backend.vercel.app/health) |
+| API Health | Vercel | [Health Check](https://optipixel-backend.vercel.app/health) |
 
-Make sure the frontend API URL, backend CORS origin, OAuth configuration, database credentials, and third-party service credentials are configured correctly in production.
+Production deployment requires correctly configured environment variables, CORS origins, database access, cloud storage permissions, OAuth settings, and payment credentials.
 
-## ◈ Security notes
+## 🔐 Security Considerations
 
-- Never commit `.env` files or cloud credentials.
-- Keep authentication secrets on the backend.
-- Use HTTPS for production deployments.
-- Configure OAuth redirect origins correctly.
-- Restrict cloud storage permissions to the required operations.
-- Validate uploaded files before processing or storing them.
+- Authentication credentials are handled using secure server-side mechanisms.
+- HTTP-only cookies are used for authentication.
+- Protected API endpoints enforce authentication and authorization.
+- Workspace access is controlled by membership and role permissions.
+- Password-protected workspaces use server-side password verification.
+- Image uploads are validated before processing.
+- Production credentials must remain outside source control.
 
-## ✧ Future possibilities
+## ✧ Future Improvements
 
-- Advanced image search and filtering
-- Image optimization and transformation tools
-- More granular workspace permissions
-- Activity history and audit logs
-- Expanded collaboration workflows
+Some areas that could make OptiPixel even better:
+
+- Advanced image search and filtering.
+- Image optimization and transformation tools.
+- Workspace activity history.
+- More granular collaboration permissions.
+- Enhanced media preview capabilities.
+- Additional productivity features.
 
 ## ◈ Contributing
 
-Contributions, ideas, and suggestions are welcome.
+Contributions, suggestions, and bug reports are welcome.
 
 1. Fork the repository.
 2. Create a feature branch.
-3. Make your changes.
-4. Test your changes.
-5. Submit a pull request.
+3. Implement your changes.
+4. Test your changes locally.
+5. Submit a pull request with a clear description.
 
-## ✦ About the developer
+## ✦ Developer
 
-**Harsh Dhobi**  
-Software Engineer · Full-Stack Developer
+<div align="center">
 
-- Portfolio: [harshdhobi.vercel.app](https://harshdhobi.vercel.app)
-- GitHub: [@harshdhobi3108](https://github.com/harshdhobi3108)
+### Harsh Dhobi
+
+**Software Engineer | Full-Stack Developer**
+
+Building practical digital products with creativity and code.
+
+[Portfolio](https://harshdhobi.vercel.app/) · [GitHub](https://github.com/harshdhobi3108)
 
 ---
 
-<p align="center">
-  <strong>Built with creativity, curiosity, and code. ✦</strong>
-  <br />
-  <sub>OptiPixel — Give your visual assets a better workspace.</sub>
-</p>
+**Made with creativity, curiosity, and code. ✦**
+
+*OptiPixel — Give your visual assets a better workspace.*
+
+</div>
