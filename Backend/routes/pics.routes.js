@@ -13,6 +13,7 @@ const validateImage = require("../middleware/validateImageMW");
 const fs = require("fs/promises");
 const fsSync = require("fs");
 const path = require("path");
+const os = require("os");
 const AWS = require("aws-sdk");
 
 const {
@@ -62,7 +63,7 @@ const s3 = new AWS.S3({
 const BUCKET_NAME = process.env.AWS_S3_BUCKET;
 
 if (!BUCKET_NAME) {
-  throw new Error("AWS_S3_BUCKET is missing from Backend/.env");
+  throw new Error("AWS_S3_BUCKET is missing from environment variables.");
 }
 
 if (
@@ -71,11 +72,19 @@ if (
   !process.env.AWS_REGION
 ) {
   throw new Error(
-    "AWS credentials or AWS_REGION are missing from Backend/.env"
+    "AWS credentials or AWS_REGION are missing from environment variables."
   );
 }
 
-const UPLOAD_DIRECTORY = path.resolve(__dirname, "../uploads");
+// =============================================
+// VERCEL TEMPORARY UPLOAD DIRECTORY
+// Must match middleware/multerMW.js
+// =============================================
+
+const UPLOAD_DIRECTORY = path.join(
+  os.tmpdir(),
+  "optipixel-uploads"
+);
 
 // =============================================
 // GENERAL HELPERS
@@ -177,15 +186,12 @@ const hasPermission = (access, permission) => {
 // WORKSPACE COUNT HELPERS
 // =============================================
 
-// Accepted members only.
-// Workspace owner is stored separately in uid.
 const getMemberCount = (workspace) => {
   return Array.isArray(workspace.members)
     ? workspace.members.length
     : 0;
 };
 
-// Only valid, unexpired pending invitations are counted.
 const getPendingInvitationCount = (
   workspace,
   now = new Date()
@@ -240,7 +246,6 @@ const findAccessibleWorkspace = async (
       return null;
     }
 
-    // getWorkspaceAccess is synchronous.
     const access = getWorkspaceAccess(workspace, userId);
 
     if (!hasPermission(access, "view")) {
@@ -274,7 +279,6 @@ const findAccessibleWorkspaceById = async (
       return null;
     }
 
-    // getWorkspaceAccess is synchronous.
     const access = getWorkspaceAccess(workspace, userId);
 
     if (!hasPermission(access, "view")) {
@@ -314,7 +318,6 @@ const getImageUploaderId = (image, workspace) => {
     return getId(image.uploadedBy);
   }
 
-  // Legacy images were charged to the workspace owner.
   return getId(workspace.uid);
 };
 
@@ -734,6 +737,7 @@ const verifyPasswordWithLockout = async (
 
 // =============================================
 // ADD WORKSPACE
+// OWNER ONLY
 // =============================================
 
 router.post(
@@ -1067,7 +1071,6 @@ router.post(
 
       uploadedToS3 = true;
 
-      // Re-check the user's role immediately before saving.
       const latestWorkspace = await WS.findById(workspace._id);
 
       if (!latestWorkspace) {
@@ -1413,7 +1416,6 @@ router.delete(
             ).ContentLength || 0
           : await getImageSizeBytes(image);
 
-      // Re-check permissions BEFORE deleting the S3 object.
       const latestWorkspace = await WS.findById(
         workspace._id
       );
@@ -2141,7 +2143,6 @@ router.get(
 
       const memberCount = getMemberCount(workspace);
 
-      // Only workspace owners should receive invitation counts.
       const pendingInvitationCount = access.isOwner
         ? getPendingInvitationCount(workspace, now)
         : 0;
@@ -2151,8 +2152,6 @@ router.get(
       delete safeWorkspace.passwordHash;
       delete safeWorkspace.failedUnlockAttempts;
       delete safeWorkspace.unlockBlockedUntil;
-
-      // Never expose invitation tokens or private invitation data.
       delete safeWorkspace.invitations;
 
       const owner = await user

@@ -2,13 +2,20 @@
 const multer = require("multer");
 const fs = require("fs");
 const path = require("path");
+const os = require("os");
 const crypto = require("crypto");
 
 // ---------------------------------------------
-// UPLOAD DIRECTORY
+// TEMPORARY UPLOAD DIRECTORY
 // ---------------------------------------------
 
-const uploadDirectory = path.resolve(__dirname, "../uploads");
+// Vercel serverless supports temporary files inside /tmp.
+// Locally, this also works without changing the upload flow.
+
+const uploadDirectory = path.join(
+  os.tmpdir(),
+  "optipixel-uploads"
+);
 
 if (!fs.existsSync(uploadDirectory)) {
   fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -69,7 +76,7 @@ const upload = multer({
   fileFilter,
 
   limits: {
-    fileSize: 10 * 1024 * 1024, // 10 MB
+    fileSize: 10 * 1024 * 1024,
     files: 1,
     fields: 10,
     parts: 11,

@@ -10,9 +10,49 @@ const cookieParser = require("cookie-parser");
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-// ---------------------------------------------
+// =============================================
+// DATABASE CONNECTION
+// VERCEL SERVERLESS + LOCAL DEVELOPMENT
+// =============================================
+
+let mongoConnectionPromise = null;
+
+const connectDB = async () => {
+  if (!process.env.MONGODB_URI) {
+    throw new Error("MONGODB_URI is missing from environment variables.");
+  }
+
+  // Reuse an existing active connection.
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
+  // Reset a stale connection promise.
+  if (mongoose.connection.readyState === 0) {
+    mongoConnectionPromise = null;
+  }
+
+  // Reuse an ongoing connection attempt.
+  if (!mongoConnectionPromise) {
+    mongoConnectionPromise = mongoose
+      .connect(process.env.MONGODB_URI)
+      .then(() => {
+        console.log("MongoDB connected successfully.");
+        return mongoose.connection;
+      })
+      .catch((error) => {
+        mongoConnectionPromise = null;
+        console.error("MongoDB connection failed:", error.message);
+        throw error;
+      });
+  }
+
+  return mongoConnectionPromise;
+};
+
+// =============================================
 // ROUTES
-// ---------------------------------------------
+// =============================================
 
 const userRoutes = require("./routes/user.routes");
 const loadRoutes = require("./routes/load.routes");
@@ -22,9 +62,9 @@ const subscriptionRoutes = require("./routes/subscription.routes");
 const subscriptionWebhookRoutes = require("./routes/subscriptionWebhook.routes");
 const workspaceSharingRoutes = require("./routes/workspaceSharing.routes");
 
-// ---------------------------------------------
+// =============================================
 // FRONTEND CORS CONFIGURATION
-// ---------------------------------------------
+// =============================================
 
 const allowedOrigins = (
   process.env.FRONTEND_URL || "http://localhost:3000"
@@ -33,9 +73,9 @@ const allowedOrigins = (
   .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
-// ---------------------------------------------
+// =============================================
 // CORS MIDDLEWARE
-// ---------------------------------------------
+// =============================================
 
 app.use(
   cors({
@@ -53,8 +93,18 @@ app.use(
 
       return callback(new Error("Origin not allowed by CORS."));
     },
+
     credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+
+    methods: [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+      "OPTIONS",
+    ],
+
     allowedHeaders: [
       "Content-Type",
       "Authorization",
@@ -63,10 +113,30 @@ app.use(
   })
 );
 
-// ---------------------------------------------
+// =============================================
+// DATABASE CONNECTION MIDDLEWARE
+// Connect before handling API requests.
+// Reuses connection in warm serverless instances.
+// =============================================
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error("Database middleware error:", error.message);
+
+    return res.status(503).json({
+      success: false,
+      message: "Database connection unavailable. Please try again.",
+    });
+  }
+});
+
+// =============================================
 // RAZORPAY WEBHOOK
 // IMPORTANT: MUST BE BEFORE express.json()
-// ---------------------------------------------
+// =============================================
 
 app.use(
   "/subscriptions/webhook",
@@ -74,17 +144,17 @@ app.use(
   subscriptionWebhookRoutes
 );
 
-// ---------------------------------------------
+// =============================================
 // GLOBAL MIDDLEWARE
-// ---------------------------------------------
+// =============================================
 
 app.use(express.json());
 app.use(cookieParser());
 app.use(compression());
 
-// ---------------------------------------------
+// =============================================
 // ROUTE REGISTRATION
-// ---------------------------------------------
+// =============================================
 
 app.use("/", userRoutes);
 app.use("/load", loadRoutes);
@@ -93,9 +163,9 @@ app.use("/verify", verifyRoutes);
 app.use("/subscriptions", subscriptionRoutes);
 app.use("/sharing", workspaceSharingRoutes);
 
-// ---------------------------------------------
+// =============================================
 // HEALTH CHECK
-// ---------------------------------------------
+// =============================================
 
 app.get("/health", (req, res) => {
   res.status(200).json({
@@ -105,15 +175,31 @@ app.get("/health", (req, res) => {
       mongoose.connection.readyState === 1
         ? "connected"
         : "disconnected",
+    environment: process.env.NODE_ENV || "development",
   });
 });
 
-// ---------------------------------------------
-// ERROR HANDLER
-// ---------------------------------------------
+// =============================================
+// 404 HANDLER
+// =============================================
+
+app.use((req, res) => {
+  return res.status(404).json({
+    success: false,
+    message: "API endpoint not found.",
+  });
+});
+
+// =============================================
+// GLOBAL ERROR HANDLER
+// =============================================
 
 app.use((error, req, res, next) => {
-  console.error("Backend error:", error.message);
+  console.error("Backend error:", error);
+
+  if (res.headersSent) {
+    return next(error);
+  }
 
   if (error.message === "Origin not allowed by CORS.") {
     return res.status(403).json({
@@ -128,42 +214,33 @@ app.use((error, req, res, next) => {
   });
 });
 
-// ---------------------------------------------
-// DATABASE + SERVER STARTUP
-// ---------------------------------------------
+// =============================================
+// LOCAL DEVELOPMENT SERVER
+// VERCEL USES THE EXPORTED APP.
+// =============================================
 
-const run = async () => {
-  try {
-    if (!process.env.MONGODB_URI) {
-      throw new Error("MONGODB_URI is missing from .env file");
+if (require.main === module) {
+  const startServer = async () => {
+    try {
+      await connectDB();
+
+      app.listen(PORT, () => {
+        console.log(`OptiPixel backend running on port ${PORT}`);
+        console.log("Allowed frontend origins:", allowedOrigins);
+        console.log("Razorpay webhook route registered.");
+        console.log("Workspace sharing routes registered.");
+      });
+    } catch (error) {
+      console.error("Backend startup failed:", error.message);
+      process.exit(1);
     }
+  };
 
-    if (!process.env.FRONTEND_URL) {
-      console.warn(
-        "FRONTEND_URL is not configured. Using localhost:3000."
-      );
-    }
+  startServer();
+}
 
-    if (!process.env.RAZORPAY_WEBHOOK_SECRET) {
-      console.warn(
-        "RAZORPAY_WEBHOOK_SECRET is missing. Webhook verification will fail."
-      );
-    }
+// =============================================
+// EXPORT EXPRESS APP FOR VERCEL
+// =============================================
 
-    await mongoose.connect(process.env.MONGODB_URI);
-
-    console.log("MongoDB connected successfully");
-
-    app.listen(PORT, () => {
-      console.log(`Server listening on port ${PORT}`);
-      console.log("Allowed frontend origins:", allowedOrigins);
-      console.log("Razorpay webhook route registered.");
-      console.log("Workspace sharing routes registered.");
-    });
-  } catch (error) {
-    console.error("Backend startup failed:", error.message);
-    process.exit(1);
-  }
-};
-
-run();
+module.exports = app;
