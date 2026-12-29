@@ -28,7 +28,13 @@ import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import CloseIcon from "@mui/icons-material/Close";
 
-const API_URL = "http://localhost:4000";
+// --------------------------------------------------
+// API CONFIGURATION
+// --------------------------------------------------
+
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:4000"
+).replace(/\/+$/, "");
 
 const RAZORPAY_SCRIPT_URL =
   "https://checkout.razorpay.com/v1/checkout.js";
