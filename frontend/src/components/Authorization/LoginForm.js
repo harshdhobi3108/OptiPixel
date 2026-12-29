@@ -5,7 +5,6 @@ import axios from "axios";
 import {
   ArrowRight,
   ArrowUpRight,
-  ArrowLeft,
   Eye,
   EyeOff,
   LoaderCircle,

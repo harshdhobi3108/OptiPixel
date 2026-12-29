@@ -12,7 +12,6 @@ import {
   Globe2,
   Layers3,
   Leaf,
-  MonitorSmartphone,
   ShieldCheck,
   Sparkles,
   Zap,

@@ -41,7 +41,7 @@ const WorkspaceUser = () => {
   // NORMALIZE WORKSPACE DATA
   // =========================================
 
-  const normalizeWorkspace = (workspace) => ({
+  const normalizeWorkspace = useCallback((workspace) => ({
     ...workspace,
     isLocked: Boolean(workspace.isLocked),
     imageCount: Math.max(0, Number(workspace.imageCount) || 0),
@@ -50,7 +50,7 @@ const WorkspaceUser = () => {
       0,
       Number(workspace.pendingInvitationCount) || 0
     ),
-  });
+  }), []);
 
   // =========================================
   // FETCH WORKSPACES
@@ -89,7 +89,7 @@ const WorkspaceUser = () => {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, []);
+  }, [normalizeWorkspace]);
 
   useEffect(() => {
     fetchWorkspaces();
@@ -274,18 +274,6 @@ const WorkspaceUser = () => {
   const lockedWorkspaceCount = workspaceDetails.filter(
     (workspace) => workspace.isLocked
   ).length;
-
-  const totalMembers = workspaceDetails.reduce(
-    (total, workspace) =>
-      total + (Number(workspace.memberCount) || 0),
-    0
-  );
-
-  const totalPendingInvitations = workspaceDetails.reduce(
-    (total, workspace) =>
-      total + (Number(workspace.pendingInvitationCount) || 0),
-    0
-  );
 
   // =========================================
   // WORKSPACE CARD

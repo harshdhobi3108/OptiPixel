@@ -4,10 +4,13 @@ import axios from "axios";
 
 import "./Workspace.css";
 
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import FolderOpenOutlinedIcon from "@mui/icons-material/FolderOpenOutlined";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:4000"
+).replace(/\/+$/, "");
 
 const PopupForm = ({ onClose, addNewWorkspace }) => {
   const [workspaceName, setWorkspaceName] = useState("");
@@ -37,7 +40,7 @@ const PopupForm = ({ onClose, addNewWorkspace }) => {
       setError("");
 
       const response = await axios.post(
-        "http://localhost:4000/pic/addWS",
+        `${API_URL}/pic/addWS`,
         { name: trimmedName },
         { withCredentials: true }
       );

@@ -185,10 +185,6 @@ const Invitations = () => {
   const isCompleted = Boolean(completedAction);
   const isAccepted = completedAction === "accept";
 
-  const workspaceName = selectedInvitation
-    ? getWorkspaceName(selectedInvitation)
-    : "your shared workspace";
-
   return (
     <div className="invitation-page">
       <header className="invitation-topbar">

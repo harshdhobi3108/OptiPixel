@@ -25,7 +25,6 @@ import {
   Crown,
   CalendarDays,
   CreditCard,
-  CheckCircle2,
   Clock3,
 } from "lucide-react";
 
