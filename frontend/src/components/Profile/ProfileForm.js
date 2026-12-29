@@ -15,6 +15,10 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:4000"
+).replace(/\/+$/, "");
+
 const ProfileForm = ({ onClose }) => {
   const { user, setUser } = useContext(UserContext);
 
@@ -81,7 +85,7 @@ const ProfileForm = ({ onClose }) => {
       setSuccess("");
 
       const response = await axios.patch(
-        "http://localhost:4000/update",
+        `${API_URL}/update`,
         updatedProfile,
         {
           withCredentials: true,
@@ -95,7 +99,6 @@ const ProfileForm = ({ onClose }) => {
         return;
       }
 
-      // Update context only after the server accepts the changes.
       setUser((previousUser) => ({
         ...previousUser,
         ...updatedProfile,
@@ -118,7 +121,6 @@ const ProfileForm = ({ onClose }) => {
 
   return (
     <div className="op-edit-profile-modal">
-      {/* Modal header */}
       <div className="op-edit-profile-header">
         <div className="op-edit-profile-heading">
           <div className="op-edit-profile-icon">
@@ -147,7 +149,6 @@ const ProfileForm = ({ onClose }) => {
         </button>
       </div>
 
-      {/* Profile form */}
       <form className="op-edit-profile-form" onSubmit={handleSubmit}>
         <div className="op-edit-profile-section-label">
           <span>01</span>
@@ -223,28 +224,20 @@ const ProfileForm = ({ onClose }) => {
           </div>
         </div>
 
-        {/* Server feedback */}
         {error && (
-          <div
-            className="op-edit-profile-feedback error"
-            role="alert"
-          >
+          <div className="op-edit-profile-feedback error" role="alert">
             <AlertCircle size={16} />
             <span>{error}</span>
           </div>
         )}
 
         {success && (
-          <div
-            className="op-edit-profile-feedback success"
-            role="status"
-          >
+          <div className="op-edit-profile-feedback success" role="status">
             <ShieldCheck size={16} />
             <span>{success}</span>
           </div>
         )}
 
-        {/* Modal footer */}
         <div className="op-edit-profile-footer">
           <div className="op-edit-profile-security">
             <ShieldCheck size={15} />

@@ -1,16 +1,35 @@
-import React from "react";
+
+import React, { useState } from "react";
 import "./Workspace/Workspace.css";
-import CloseIcon from "@mui/icons-material/Close";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
-import CloseButton from "react-bootstrap/esm/CloseButton";
-import { useNavigate } from "react-router-dom";
+import CloseButton from "react-bootstrap/CloseButton";
 
-const PopupForm = ({ onClose, handleworkspace }) => {
-  const navigate = useNavigate();
+const PopupForm = ({ onClose, addNewWorkspace }) => {
+  const [workspaceName, setWorkspaceName] = useState("");
+  const [error, setError] = useState("");
 
-  const handleworkspace1 = () => {
-    navigate("/workspace-user");
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    const trimmedName = workspaceName.trim();
+
+    if (!trimmedName) {
+      setError("Please enter a workspace name.");
+      return;
+    }
+
+    if (trimmedName.length > 50) {
+      setError("Workspace name cannot exceed 50 characters.");
+      return;
+    }
+
+    if (typeof addNewWorkspace !== "function") {
+      setError("Workspace creation is currently unavailable.");
+      return;
+    }
+
+    addNewWorkspace(trimmedName);
   };
 
   return (
@@ -23,26 +42,51 @@ const PopupForm = ({ onClose, handleworkspace }) => {
           <Modal.Title>
             <h4>Workspace Name</h4>
           </Modal.Title>
-          <button onClick={onClose} className="Button-form">
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="Button-form"
+            aria-label="Close"
+          >
             <CloseButton />
           </button>
         </Modal.Header>
 
         <Modal.Body>
-          <form>
+          <form onSubmit={handleSubmit}>
             <input
               type="text"
               placeholder="Enter Workspace Name"
               className="pop-placeholder"
+              value={workspaceName}
+              onChange={(event) => {
+                setWorkspaceName(event.target.value);
+                setError("");
+              }}
+              maxLength={50}
+              autoFocus
             />
+
+            {error && (
+              <p role="alert" className="workspace-form-error">
+                {error}
+              </p>
+            )}
           </form>
         </Modal.Body>
 
         <Modal.Footer>
-          <Button type="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             Close
           </Button>
-          <Button type="submit" onClick={handleworkspace1}>
+
+          <Button
+            variant="primary"
+            type="button"
+            onClick={handleSubmit}
+            disabled={!workspaceName.trim()}
+          >
             Save changes
           </Button>
         </Modal.Footer>

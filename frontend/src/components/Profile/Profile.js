@@ -29,7 +29,9 @@ import {
   Clock3,
 } from "lucide-react";
 
-const API_URL = "http://localhost:4000";
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:4000"
+).replace(/\/+$/, "");
 
 const PLAN_LIMITS = {
   free: 500 * 1024 * 1024,

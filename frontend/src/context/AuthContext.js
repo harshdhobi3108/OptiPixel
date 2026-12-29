@@ -13,18 +13,26 @@ const AuthContext = createContext({
   handleLogout: () => {},
 });
 
+// ---------------------------------------------
+// API CONFIGURATION
+// ---------------------------------------------
+
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:4000"
+).replace(/\/+$/, "");
+
 function AuthContextProvider({ children }) {
   const [isLoggedIn, setIsLoggedIn] = useState(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
-  // Check existing login session when the application loads.
+  // Check existing login session when application loads.
   useEffect(() => {
     let isMounted = true;
 
     const verifyUser = async () => {
       try {
         const response = await axios.get(
-          "http://localhost:4000/checkAuth",
+          `${API_URL}/checkAuth`,
           {
             withCredentials: true,
           }
@@ -32,21 +40,16 @@ function AuthContextProvider({ children }) {
 
         if (!isMounted) return;
 
-        if (response.data?.success === true) {
-          setIsLoggedIn(true);
-        } else {
-          setIsLoggedIn(false);
-        }
+        setIsLoggedIn(response.data?.success === true);
       } catch (error) {
         if (!isMounted) return;
 
-        // No valid cookie or session expired.
         setIsLoggedIn(false);
 
         if (error.response?.status !== 401) {
           console.error(
             "Authentication verification failed:",
-            error.message
+            error.response?.data?.message || error.message
           );
         }
       } finally {
