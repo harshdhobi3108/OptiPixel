@@ -16,6 +16,10 @@ import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 
 import { AuthContext } from "../../context/AuthContext";
 
+const API_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:4000"
+).replace(/\/+$/, "");
+
 const navigationItems = [
   {
     number: "01",
@@ -66,7 +70,6 @@ const Navbar = () => {
     setIsMobileMenuOpen((previous) => !previous);
   };
 
-  // Detect mobile and tablet screen sizes.
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 768px)");
 
@@ -95,7 +98,6 @@ const Navbar = () => {
     };
   }, []);
 
-  // Close drawer with Escape.
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -110,7 +112,6 @@ const Navbar = () => {
     };
   }, []);
 
-  // Prevent background scrolling while drawer is open.
   useEffect(() => {
     if (!isMobile || !isMobileMenuOpen) return;
 
@@ -122,7 +123,7 @@ const Navbar = () => {
     };
   }, [isMobile, isMobileMenuOpen]);
 
-  // Logout.
+  // LOGOUT
   const handleActualLogout = async () => {
     if (isLoggingOut) return;
 
@@ -135,8 +136,10 @@ const Navbar = () => {
     try {
       setIsLoggingOut(true);
 
+      // Call the deployed backend logout endpoint.
+      // The user routes are mounted at /user.
       await axios.post(
-        "http://localhost:4000/logout",
+        `${API_URL}/user/logout`,
         {},
         {
           withCredentials: true,
@@ -144,11 +147,23 @@ const Navbar = () => {
       );
 
       closeMobileMenu();
+
+      // Clear frontend authentication state.
       handleLogout();
+
+      // Redirect to login.
       navigate("/login", { replace: true });
     } catch (error) {
-      console.error("Logout failed:", error);
-      window.alert("Unable to logout. Please try again.");
+      console.error("Logout failed:", {
+        message: error.message,
+        status: error.response?.status,
+        response: error.response?.data,
+      });
+
+      window.alert(
+        error.response?.data?.message ||
+        "Unable to logout. Please try again."
+      );
     } finally {
       setIsLoggingOut(false);
     }
@@ -156,7 +171,6 @@ const Navbar = () => {
 
   return (
     <>
-      {/* MOBILE HEADER */}
       <header className="op-mobile-header">
         <NavLink
           to="/dashboard"
@@ -185,7 +199,6 @@ const Navbar = () => {
         </button>
       </header>
 
-      {/* MOBILE BACKDROP */}
       {isMobile && isMobileMenuOpen && (
         <button
           type="button"
@@ -195,7 +208,6 @@ const Navbar = () => {
         />
       )}
 
-      {/* EDITORIAL NAVIGATION */}
       <aside
         id="optipixel-sidebar"
         className={`op-sidebar ${
@@ -204,7 +216,6 @@ const Navbar = () => {
         aria-label="Main navigation"
         aria-hidden={isMobile && !isMobileMenuOpen}
       >
-        {/* BRAND */}
         <div className="op-sidebar-brand">
           <NavLink
             to="/dashboard"
@@ -229,7 +240,6 @@ const Navbar = () => {
           </button>
         </div>
 
-        {/* EDITORIAL INTRO */}
         <div className="op-sidebar-intro">
           <span className="op-sidebar-eyebrow">
             YOUR CREATIVE SPACE
@@ -242,7 +252,6 @@ const Navbar = () => {
           </p>
         </div>
 
-        {/* NAVIGATION */}
         <nav className="op-sidebar-navigation">
           <div className="op-nav-heading">
             <span>EXPLORE</span>
@@ -285,7 +294,6 @@ const Navbar = () => {
           </ul>
         </nav>
 
-        {/* BOTTOM */}
         <div className="op-sidebar-bottom">
           <div className="op-sidebar-note">
             <span className="op-sidebar-note-mark">✳</span>
